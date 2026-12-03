@@ -215,9 +215,10 @@
       for (let index = 0; index <= tickCount; index += 1) {
         const fraction = index / tickCount;
         const px = left + fraction * (right - left);
-        const hours = (start + fraction * (end - start)) * binMinutes / 60;
-        const dayHours = hours % 24;
-        const label = windowSelect.value === "all" ? `d${Math.floor(hours / 24) + 1} ${dayHours}h` : `${dayHours}h`;
+        const minutes = Math.round((start + fraction * (end - start)) * binMinutes);
+        const minutesInDay = ((minutes % (24 * 60)) + 24 * 60) % (24 * 60);
+        const clock = `${String(Math.floor(minutesInDay / 60)).padStart(2, "0")}:${String(minutesInDay % 60).padStart(2, "0")}`;
+        const label = windowSelect.value === "all" ? `d${Math.floor(minutes / (24 * 60)) + 1} ${clock}` : clock;
         chart.append(svgNode("text", {x: px, y: bottom + 21, "text-anchor": index === tickCount ? "end" : index === 0 ? "start" : "middle"}, label));
       }
       for (const line of lines) {

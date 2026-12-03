@@ -11,56 +11,109 @@
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="10" y="3" width="12" height="5" rx="1" fill="none" stroke="%23383838" stroke-width="2"/><rect x="5" y="8" width="22" height="20" rx="2" fill="%23ffde00" stroke="%23383838" stroke-width="2"/><path d="M16 13 L11 20 H15 L14 25 L20 17 H16 Z" fill="%23383838"/></svg>'>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
 :root {
   color-scheme: light dark;
-  --cream: #f4efea; --paper: #fff; --chalk: #f8f8f7; --ice: #ebf9ff;
-  --ink: #383838; --muted: #55514d; --line: #c4bcb5; --shadow: #383838;
-  --sky: #6fc2ff; --yellow: #ffde00; --accent-ink: #17303f;
-  --plot-dt: #175f93; --plot-ppo: #a74626; --plot-replay: #156e55;
+  --cream: light-dark(#f4efea, #211f1c);
+  --paper: light-dark(#ffffff, #2a2824);
+  --chalk: light-dark(#f8f8f7, #1a1815);
+  --ice: light-dark(#ebf9ff, #24333e);
+  --ink: light-dark(#383838, #f0ebe4);
+  --muted: light-dark(#55514d, #c0b7ad);
+  --line: light-dark(#c4bcb5, #635b52);
+  --shadow: light-dark(#383838, #0d0c0a);
+  --sky: #6fc2ff;
+  --yellow: #ffde00;
+  --accent-ink: #17303f;
+  --plot-dt: light-dark(#175f93, #88ccff);
+  --plot-ppo: light-dark(#a74626, #ffa685);
+  --plot-replay: light-dark(#156e55, #95debb);
   --font: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --measure: 72ch;
+  --head-col: 19rem;
+  --text-size: clamp(1rem, 0.95rem + 0.25vw, 1.0625rem);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --cream: #211f1c; --paper: #2a2824; --chalk: #1a1815; --ice: #24333e;
-    --ink: #f0ebe4; --muted: #c0b7ad; --line: #635b52; --shadow: #0d0c0a;
-    --plot-dt: #88ccff; --plot-ppo: #ffa685; --plot-replay: #95debb;
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--cream); color: var(--ink); font: 1rem/1.65 var(--font); }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-size);
+  line-height: 1.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
 a { color: inherit; text-decoration-color: var(--sky); text-decoration-thickness: 2px; text-underline-offset: .2em; }
 a:hover { background: var(--ice); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.skip-link { position: absolute; z-index: 3; left: 1rem; top: .5rem; transform: translateY(-180%); padding: .5rem; background: var(--yellow); color: var(--accent-ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip-link { position: absolute; z-index: 3; left: 1rem; top: .5rem; transform: translateY(-180%); padding: .5rem; background: var(--yellow); color: var(--accent-ink); font-family: var(--font); }
 .skip-link:focus { transform: none; }
-.wrap { max-width: 74rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
+.wrap { max-width: 76rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
 .nav, footer { background: var(--paper); }
 .nav { border-bottom: 1px solid var(--ink); }
-.nav .wrap, .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
-.nav .wrap { padding-block: .9rem; justify-content: space-between; }
-.brand { display: inline-flex; gap: .6rem; align-items: center; font-weight: 600; }
-.nav-links a { font-size: .85rem; padding-block: .3rem; }
-.hero { position: relative; text-align: center; padding-block: clamp(3rem, 8vw, 6rem); }
+.nav .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.25rem; padding-block: .8rem; }
+.brand { display: inline-flex; gap: .6rem; align-items: center; font-family: var(--font); font-weight: 600; text-decoration: none; }
+.nav-links { display: flex; align-items: center; gap: .25rem 1rem; }
+.nav-links a { font-family: var(--font); font-size: .8rem; padding-block: .3rem; white-space: nowrap; }
+.theme-toggle {
+  order: 2;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.35rem; height: 2.35rem; padding: 0;
+  border: 2px solid var(--ink); border-radius: 2px;
+  background: var(--chalk); color: var(--ink); cursor: pointer;
+  box-shadow: -3px 3px 0 var(--shadow);
+}
+.theme-toggle:hover { box-shadow: -1px 1px 0 var(--shadow); }
+.theme-toggle svg { width: 1.1rem; height: 1.1rem; }
+.theme-toggle .icon-moon { display: none; }
+@media (max-width: 58rem) {
+  .nav-links {
+    order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap;
+    scrollbar-width: thin; padding-bottom: .2rem;
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+    mask-image: linear-gradient(to right, #000 88%, transparent);
+  }
+  .theme-toggle { order: 1; margin-left: auto; }
+}
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: block; }
+.hero { position: relative; text-align: center; padding-block: clamp(2.5rem, 6vw, 5rem); }
 .hero .wrap { position: relative; }
-.doodle { position: absolute; top: 2rem; right: 4%; pointer-events: none; }
-@media (max-width: 68rem) { .doodle { display: none; } }
-h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
-h1 { max-width: 29ch; margin: .25em auto .45em; font-size: clamp(1.9rem, 5vw, 3.5rem); font-weight: 400; }
-h2 { font-size: clamp(1.55rem, 3.5vw, 2rem); margin: 0 0 .65em; font-weight: 500; }
-h3 { font-size: 1.12rem; margin: 0 0 .5em; }
-p { max-width: 76ch; margin: 0 0 1em; }
-.hero p { margin-inline: auto; }
-.kicker { display: inline-block; margin-bottom: 1rem; padding: .2em .65em; border: 1px solid var(--ink); background: var(--yellow); color: var(--accent-ink); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.hero p { max-width: 64ch; margin-inline: auto; }
+.doodle { position: absolute; top: 1.25rem; right: 3%; pointer-events: none; }
+@media (max-width: 72rem) { .doodle { display: none; } }
+h1, h2, h3, h4 { font-family: var(--font); line-height: 1.25; text-wrap: balance; }
+h1 { max-width: 32ch; margin: .3em auto .5em; font-size: clamp(1.8rem, 4.4vw, 3rem); font-weight: 400; }
+h2 { font-size: clamp(1.2rem, 1.05rem + .8vw, 1.6rem); margin: 0 0 .6em; font-weight: 500; }
+h3 { font-size: 1.02rem; margin: 0 0 .5em; font-weight: 600; }
+h4 { font-size: 1rem; margin: .6rem 0 .4rem; }
+p { max-width: var(--measure); margin: 0 0 1em; text-wrap: pretty; }
+.kicker { display: inline-block; margin-bottom: .75rem; padding: .2em .65em; border: 1px solid var(--ink); background: var(--yellow); color: var(--accent-ink); font-family: var(--font); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
 .note { color: var(--muted); font-size: .875rem; }
 .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 1.8rem; }
 .button, .card, .table-wrap { background: var(--paper); border: 2px solid var(--ink); border-radius: 2px; box-shadow: -5px 5px 0 var(--shadow); }
-.button { display: inline-block; padding: .55rem 1rem; font-weight: 600; text-decoration: none; }
+.button { display: inline-block; padding: .55rem 1rem; font-family: var(--font); font-weight: 600; text-decoration: none; }
 .button.primary { background: var(--sky); color: var(--accent-ink); }
 .button:hover, a.card:hover { box-shadow: -2px 2px 0 var(--shadow); }
-section { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+section { padding-block: clamp(2rem, 4.5vw, 3.5rem); scroll-margin-top: 1rem; }
 section:nth-of-type(even) { background: var(--chalk); }
+.section-grid { display: grid; grid-template-columns: var(--head-col) minmax(0, 1fr); gap: 1rem 3rem; align-items: start; }
+.section-head { position: sticky; top: 1.25rem; align-self: start; }
+.section-head h2 { margin-bottom: 0; }
+.section-body { min-width: 0; }
+@media (max-width: 62rem) {
+  .section-grid { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+  .section-head { position: static; }
+}
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; }
 .card { padding: clamp(1rem, 3vw, 1.5rem); min-width: 0; }
 .card p:last-child { margin-bottom: 0; }
@@ -71,13 +124,22 @@ a.card h3 { text-decoration: underline; text-decoration-color: var(--sky); text-
 .step-chain li { position: relative; padding: .8rem; border: 1px solid var(--line); background: var(--chalk); }
 .step-chain li strong, .step-chain li small { display: block; }
 .step-chain li small { color: var(--muted); line-height: 1.45; margin-top: .25rem; }
-.step-chain li:not(:last-child)::after { content: ""; position: absolute; width: .5rem; height: .5rem; border: solid var(--ink); border-width: 2px 2px 0 0; transform: rotate(45deg); right: -1rem; top: calc(50% - .25rem); }
+.step-chain li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: -1.35rem; top: calc(50% - .45rem);
+  width: .9rem; height: .9rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12h13M12 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12h13M12 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .step-chain .accent-step { border-top: 4px solid var(--sky); }
 .cache-bridge { margin: 1rem 0; padding: .7rem .8rem; border: 1px dashed var(--muted); background: var(--ice); font-size: .875rem; }
 .architecture-note { margin: .9rem 0 0; }
 .model-card {
   --model-bg: #111929; --model-text: #f5f8ff; --model-muted: #b9cae5;
   --model-line: #39506e; --query: #9cddff; --key: #e0bcff; --value: #a4efd0;
+  font-family: var(--font);
   background: var(--model-bg); color: var(--model-text); border-color: var(--model-line);
   background-image: radial-gradient(ellipse at 5% 0%, #23476b, transparent 50%);
 }
@@ -92,8 +154,8 @@ a.card h3 { text-decoration: underline; text-decoration-color: var(--sky); text-
 .model-diagram .flow-arrow { fill: none; stroke: #afc6e8; stroke-width: 1.5; marker-end: url(#model-arrow); }
 .model-diagram .skip-path { fill: none; stroke: #e0bcff; stroke-width: 1.4; stroke-dasharray: 4 3; marker-end: url(#model-skip-arrow); }
 .attention-lab { padding: clamp(.7rem, 2vw, 1.2rem); }
-.attention-lab h4 { margin: .6rem 0 .4rem; font-size: 1.1rem; }
-.attention-lab p, .attention-lab dl { font-size: .85rem; }
+.attention-lab h4 { margin: .6rem 0 .4rem; font-size: 1.05rem; }
+.attention-lab p, .attention-lab dl { font-size: .82rem; line-height: 1.55; }
 .attention-tag { display: inline-block; padding: .16rem .5rem; border-radius: 1rem; background: var(--query); color: #102039; font-size: .72rem; font-weight: 600; }
 .qkv-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: .85rem 0; }
 .qkv-roles div { padding: .45rem; border: 1px solid var(--model-line); border-radius: 6px; }
@@ -127,17 +189,17 @@ a.card h3 { text-decoration: underline; text-decoration-color: var(--sky); text-
 .attention-math { margin: .5rem 0; padding: .45rem; background: #1e3049; border-left: 3px solid var(--key); font-size: .78rem; }
 .attention-math code { display: block; margin-top: .3rem; color: var(--query); }
 @media (max-width: 54rem) { .model-grid { grid-template-columns: 1fr; } }
-@media (max-width: 25rem) { .qkv-roles { grid-template-columns: 1fr; } }
+@media (max-width: 30rem) { .qkv-roles { grid-template-columns: 1fr; } }
 @media (max-width: 45rem) {
   .step-chain { grid-template-columns: 1fr; }
-  .step-chain li:not(:last-child)::after { right: calc(50% - .25rem); top: auto; bottom: -1rem; transform: rotate(135deg); }
+  .step-chain li:not(:last-child)::after { right: calc(50% - .45rem); top: auto; bottom: -1.35rem; transform: rotate(90deg); }
 }
 .callout { padding: 1.1rem 1.25rem; margin-top: 1.5rem; background: var(--ice); border-left: 4px solid var(--sky); }
 .callout p:last-child { margin-bottom: 0; }
 figure { margin: 1.5rem 0; }
 .table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
-.identity table { min-width: 45rem; }
+table { width: 100%; border-collapse: collapse; font-family: var(--font); font-size: .8rem; }
+.identity table { min-width: 42rem; }
 caption { text-align: left; padding: .8rem 1rem; font-weight: 600; }
 th, td { padding: .65rem .85rem; text-align: left; border-top: 1px solid var(--line); }
 thead th { background: var(--chalk); line-height: 1.4; }
@@ -150,14 +212,14 @@ meter::-webkit-meter-bar { background: var(--chalk); border: 1px solid var(--lin
 meter::-webkit-meter-optimum-value { background: var(--sky); }
 meter::-moz-meter-bar { background: var(--sky); }
 figcaption { margin-top: 1rem; }
-.impact { max-width: 38rem; }
+.impact { max-width: 34rem; }
 .paper-plot img { display: block; width: 100%; height: auto; }
 .paper-plot img, .trace-panel { border: 1px solid var(--line); }
 .trace-panel { background: var(--paper); padding: clamp(.65rem, 3vw, 1.4rem); }
-.trace-controls { display: flex; flex-wrap: wrap; gap: .75rem; }
+.trace-controls { display: flex; flex-wrap: wrap; gap: .75rem; font-family: var(--font); }
 .trace-controls label { display: grid; gap: .15rem; min-width: 0; flex: 1 1 13rem; }
-.trace-controls select { width: 100%; min-width: 0; max-width: 100%; padding: .45rem; color: var(--ink); background: var(--chalk); border: 1px solid var(--muted); font: inherit; font-size: .875rem; }
-.trace-policies { margin: 1rem 0 0; padding: .35rem .65rem .5rem; border: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .45rem .8rem; font-size: .875rem; }
+.trace-controls select { width: 100%; min-width: 0; max-width: 100%; padding: .45rem; color: var(--ink); background: var(--chalk); border: 1px solid var(--muted); font: inherit; font-size: .8rem; }
+.trace-policies { margin: 1rem 0 0; padding: .35rem .65rem .5rem; border: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .45rem .8rem; font-family: var(--font); font-size: .8rem; }
 .trace-dt { --trace: var(--plot-dt); }
 .trace-ppo { --trace: var(--plot-ppo); --dash: 6 3; }
 .trace-replay { --trace: var(--plot-replay); --dash: 2 3; }
@@ -165,21 +227,21 @@ figcaption { margin-top: 1rem; }
 .trace-ppo .trace-swatch { border-top-style: dashed; }
 .trace-replay .trace-swatch { border-top-style: dotted; }
 #trace-frame { position: relative; margin-top: .35rem; }
-.trace-chart { width: 100%; height: 22rem; cursor: crosshair; display: block; overflow: hidden; touch-action: pan-y; }
-.trace-chart text { font-size: 12px; fill: var(--muted); }
+.trace-chart { width: 100%; height: clamp(15rem, 42vh, 22rem); cursor: crosshair; display: block; overflow: hidden; touch-action: pan-y; }
+.trace-chart text { font-size: 12px; fill: var(--muted); font-family: var(--font); }
 .trace-chart .gridline { stroke: var(--line); stroke-width: 1; opacity: .8; }
 .trace-chart .axis { stroke: var(--muted); stroke-width: 1.25; }
 .trace-chart .path { fill: none; stroke: var(--trace, var(--ink)); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--dash, none); }
 .trace-chart .point { fill: var(--trace, var(--ink)); stroke: var(--paper); stroke-width: 2; }
 .trace-chart .cursor { stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 4 3; }
 .trace-chart .clipped { fill: var(--paper); stroke: var(--plot-ppo); stroke-width: 1.5; }
-.trace-tooltip { position: absolute; z-index: 5; min-width: 11rem; max-width: min(22rem, calc(100% - 1rem)); padding: .6rem .7rem; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: -4px 4px 0 var(--shadow); pointer-events: none; font-size: .78rem; line-height: 1.4; }
+.trace-tooltip { position: absolute; z-index: 5; min-width: 11rem; max-width: min(22rem, calc(100% - 1rem)); padding: .6rem .7rem; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: -4px 4px 0 var(--shadow); pointer-events: none; font-family: var(--font); font-size: .78rem; line-height: 1.4; }
 .trace-tooltip strong { display: block; margin-bottom: .35rem; font-size: .82rem; }
 .trace-tooltip-row { display: grid; grid-template-columns: auto 1fr; gap: .3rem .65rem; align-items: baseline; }
 .trace-tooltip-row .tooltip-name { white-space: nowrap; }
 .trace-tooltip-row .tooltip-value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 .trace-tooltip-row dt, .trace-tooltip-row dd { margin: 0; }
-.trace-scrub { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; font-size: .875rem; margin-top: .6rem; }
+.trace-scrub { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; font-family: var(--font); font-size: .8rem; margin-top: .6rem; }
 .trace-scrub input { flex: 1 1 8rem; min-width: 5rem; }
 .trace-reading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .trace-scale-note { font-size: .78rem; margin-left: auto; align-self: end; color: var(--muted); }
@@ -190,13 +252,27 @@ figcaption { margin-top: 1rem; }
   .identity tbody th { background: var(--paper); }
   .identity tbody tr:hover th { background: var(--ice); }
 }
-.limits { padding-left: 1.25rem; max-width: 80ch; }
+.limits { padding-left: 1.25rem; max-width: var(--measure); }
 .limits li + li { margin-top: .75rem; }
 .household { border-top: 2px solid var(--ink); }
 footer { border-top: 1px solid var(--ink); padding-block: 1.5rem; }
 footer p { margin: 0; }
-code { font: inherit; overflow-wrap: anywhere; }
+code { font-family: var(--font); font-size: .92em; overflow-wrap: anywhere; }
 </style>
+
+<meta name="theme-color" content="#f4efea" id="theme-color-light">
+<meta name="theme-color" content="#211f1c" id="theme-color-dark">
+<script>
+  (function () {
+    var theme = "light";
+    try {
+      var stored = localStorage.getItem("energydecision-theme");
+      if (stored === "light" || stored === "dark") theme = stored;
+      else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+    } catch (error) { theme = "light"; }
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -214,12 +290,17 @@ code { font: inherit; overflow-wrap: anywhere; }
       <a href="#artifacts">Paper and code</a>
       <a href="#track-household">Household benchmark</a>
     </div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" title="Switch to dark mode">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.4 8.4 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2z"/></svg>
+      <span class="sr-only">Dark mode</span>
+    </button>
   </div>
 </nav>
 
 <main id="main" tabindex="-1">
   <header class="hero">
-    <svg class="doodle" width="70" height="70" viewBox="0 0 70 70" aria-hidden="true"><path d="M35 8 L62 58 L8 58 Z" fill="#ff9538" stroke="currentColor" stroke-width="2.5"/><circle cx="35" cy="42" r="5" fill="#fff" stroke="currentColor" stroke-width="2"/></svg>
+    <svg class="doodle" width="104" height="92" viewBox="0 0 104 92" aria-hidden="true"><path d="M4 34 L22 22 L38 32 L56 16 L74 26 L100 14" fill="none" stroke="#ff9538" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="42" width="76" height="38" rx="6" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="84" y="53" width="9" height="16" rx="3" fill="currentColor"/><rect x="13" y="47" width="30" height="28" rx="4" fill="#ffde00" stroke="currentColor" stroke-width="2.5"/><path d="M34 50 L25 61 H31 L29 70 L40 57 H34 Z" fill="#383838"/></svg>
     <div class="wrap">
       <span class="kicker">AEMO / NEM · Grid-scale battery dispatch</span>
       <h1>Distilling a Planner into a Decision Transformer for Multi-Market Battery Dispatch</h1>
@@ -234,313 +315,341 @@ code { font: inherit; overflow-wrap: anywhere; }
   </header>
 
   <section id="method" aria-labelledby="method-title">
-    <div class="wrap">
+    <div class="wrap section-grid">
+      <div class="section-head">
       <span class="kicker">Method</span>
       <h2 id="method-title">Change where the training decisions come from</h2>
-      <p>At each five-minute step, the simulator asks the battery to choose how much energy to buy or sell and how much capacity to offer across all eight frequency control ancillary service (FCAS) markets. The objective deducts battery wear from energy and FCAS earnings.</p>
-      <p>The initial Decision Transformers learned from trajectories logged by reinforcement-learning policies. None of the tested changes within that approach closed the FCAS-bidding gap to PPO. The paper switches the data source to a planning teacher. The earlier experiments suggest a data bottleneck, but do not isolate it as the sole cause.</p>
-      <figure class="card diagram" aria-labelledby="pipeline-title">
-        <h3 id="pipeline-title">From historical prices to a battery decision</h3>
-        <div class="diagram-stage">
-          <strong>Offline · generate examples and train</strong>
-          <ol class="step-chain" role="list">
-            <li><strong>Historical data</strong><small>Seasonal energy-price profile; current market observations during teacher rollouts.</small></li>
-            <li><strong>Planning teacher</strong><small>Charge waypoints → wear-aware energy planning → greedy FCAS bids.</small></li>
-            <li class="accent-step"><strong>Train the student</strong><small>Learn from the teacher’s actions and the planner-value prompt.</small></li>
-          </ol>
-        </div>
-        <p class="cache-bridge"><strong>Prepared separately:</strong> A backward pass with no terminal charge target builds the <code>J<sub>t</sub>(SOC)</code> table. Its negative is the value signal for training and price-taking inference.</p>
-        <div class="diagram-stage">
-          <strong>Online · select one action per market interval</strong>
-          <ol class="step-chain" role="list">
-            <li><strong>Recent observations and actions</strong><small>Request a value lookup from the cached table or use the fixed fallback.</small></li>
-            <li class="accent-step"><strong>Trained Decision Transformer</strong><small>One forward pass. No waypoint model or planning solver is called.</small></li>
-            <li><strong>Energy and FCAS commands</strong><small>Apply the next action in the simulator, then repeat with the updated observation.</small></li>
-          </ol>
-        </div>
-        <figcaption class="note">The energy planner is related to Abdulla et al.’s storage-scheduling formulation, not their implementation. Teacher rollouts do not use realised future prices, although historical waypoint labels were computed with perfect foresight.</figcaption>
-      </figure>
-      <figure class="card model-card" aria-labelledby="architecture-title">
-        <h3 id="architecture-title">Inside the Decision Transformer</h3>
-        <p class="note">Read the stack from the bottom up, then look inside its attention layer. There is no separate encoder or cross-attention.</p>
-        <div class="model-grid">
-          <div class="model-stage">
-            <svg class="model-diagram" viewBox="0 0 320 560" role="img" aria-labelledby="architecture-svg-title architecture-svg-desc">
-              <title id="architecture-svg-title">The shipped causal Decision Transformer, read bottom to top</title>
-              <desc id="architecture-svg-desc">Interleaved planner value, state and action tokens are linearly embedded, then fed through eight pre-normalised residual blocks. Each block applies causal grouped-query attention and then a SwiGLU feed-forward layer, each with a residual connection. After final RMSNorm, the state token predicts the energy command and eight FCAS bids.</desc>
-              <defs>
-                <marker id="model-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#afc6e8"/></marker>
-                <marker id="model-skip-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#e0bcff"/></marker>
-                <linearGradient id="attention-fill"><stop stop-color="#133e56"/><stop offset="1" stop-color="#2b305f"/></linearGradient>
-              </defs>
-              <rect x="15" y="149" width="294" height="291" rx="17" fill="none" stroke="#2d4260"/>
-              <rect x="10" y="155" width="294" height="291" rx="17" fill="#141e31" stroke="#547398"/>
-              <text x="28" y="174" class="small-label">RESIDUAL BLOCK ×8</text>
-              <g text-anchor="middle">
-                <rect x="20" y="12" width="280" height="54" rx="9" fill="#17403e" stroke="#a4efd0"/>
-                <text x="160" y="34" class="block-label">Mixed action head</text>
-                <text x="160" y="53" class="small-label">tanh: energy · sigmoid: 8 FCAS bids</text>
-                <rect x="46" y="87" width="228" height="40" rx="8" fill="#20334f" stroke="#547398"/>
-                <text x="160" y="103" class="block-label">Final RMSNorm</text>
-                <text x="160" y="119" class="small-label">from the state token</text>
-
-                <circle cx="160" cy="191" r="10" fill="#1c2c46" stroke="#e0bcff"/>
-                <text x="160" y="196" class="block-label">+</text>
-                <rect x="67" y="218" width="186" height="36" rx="7" fill="#4a3542" stroke="#f2b7a1"/>
-                <text x="160" y="241" class="block-label">SwiGLU feed-forward</text>
-                <rect x="94" y="270" width="132" height="27" rx="6" fill="#20334f"/>
-                <text x="160" y="288" class="small-label">RMSNorm</text>
-                <circle cx="160" cy="321" r="10" fill="#1c2c46" stroke="#e0bcff"/>
-                <text x="160" y="326" class="block-label">+</text>
-                <rect x="54" y="347" width="212" height="48" rx="8" fill="url(#attention-fill)" stroke="#9cddff"/>
-                <text x="160" y="367" class="block-label">Causal self-attention</text>
-                <text x="160" y="385" class="small-label">12 Q heads · 6 K/V pairs</text>
-                <rect x="94" y="410" width="132" height="26" rx="6" fill="#20334f"/>
-                <text x="160" y="427" class="small-label">RMSNorm</text>
-
-                <rect x="33" y="467" width="254" height="37" rx="7" fill="#20334f" stroke="#547398"/>
-                <text x="160" y="484" class="block-label">Linear embeddings</text>
-                <text x="160" y="498" class="small-label">width 768 · up to 210 timesteps</text>
-                <rect x="13" y="526" width="95" height="26" rx="5" fill="#40335e" stroke="#e0bcff"/>
-                <rect x="116" y="526" width="88" height="26" rx="5" fill="#1d4761" stroke="#9cddff"/>
-                <rect x="212" y="526" width="95" height="26" rx="5" fill="#17403e" stroke="#a4efd0"/>
-                <text x="60" y="544" class="small-label">Planner value</text>
-                <text x="160" y="544" class="small-label">State</text>
-                <text x="260" y="544" class="small-label">Action</text>
-              </g>
-              <path class="flow-arrow" d="M60 526V505"/><path class="flow-arrow" d="M160 526V505"/><path class="flow-arrow" d="M260 526V505"/>
-              <path class="flow-arrow" d="M160 467V437"/><path class="flow-arrow" d="M160 410V396"/><path class="flow-arrow" d="M160 347V332"/><path class="flow-arrow" d="M160 311V298"/>
-              <path class="flow-arrow" d="M160 270V255"/><path class="flow-arrow" d="M160 218V202"/><path class="flow-arrow" d="M160 181V128"/><path class="flow-arrow" d="M160 87V67"/>
-              <path class="skip-path" d="M160 451H280Q290 451 290 441V331Q290 321 280 321H171"/>
-              <path class="skip-path" d="M160 305H41Q31 305 31 295V201Q31 191 41 191H149"/>
-            </svg>
-          </div>
-          <div class="attention-lab" id="attention-lab" aria-labelledby="attention-title">
-            <span class="attention-tag">ZOOM IN · GROUPED-QUERY ATTENTION</span>
-            <h4 id="attention-title">Two questions, one shared source</h4>
-            <p>Every token is projected into queries, keys and values. A head learns what to look for, matches its query to visible keys, then blends the corresponding values.</p>
-            <dl class="qkv-roles">
-              <div><dt class="q-label">Q · Query</dt><dd>What am I looking for?</dd></div>
-              <div><dt class="k-label">K · Key</dt><dd>What can this token match?</dd></div>
-              <div><dt class="v-label">V · Value</dt><dd>What information can it pass on?</dd></div>
-            </dl>
-            <div id="attention-groups" hidden>
-              <p id="attention-groups-label" class="note">Select one of the six head groups:</p>
-              <div class="attention-groups" role="radiogroup" aria-labelledby="attention-groups-label">
-                <label><input type="radio" name="head-group" value="1" checked><span>Group 1</span></label>
-                <label><input type="radio" name="head-group" value="2"><span>Group 2</span></label>
-                <label><input type="radio" name="head-group" value="3"><span>Group 3</span></label>
-                <label><input type="radio" name="head-group" value="4"><span>Group 4</span></label>
-                <label><input type="radio" name="head-group" value="5"><span>Group 5</span></label>
-                <label><input type="radio" name="head-group" value="6"><span>Group 6</span></label>
-              </div>
-            </div>
-            <div class="head-wiring" aria-live="polite">
-              <div class="head-pair"><span class="head-pill" id="head-first">Query 1</span><span class="head-pill" id="head-second">Query 2</span></div>
-              <svg class="head-fork" viewBox="0 0 36 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11 H10 Q16 11 16 17 V24 M0 37 H10 Q16 37 16 31 V24 H36" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-              <div class="head-shared">shared <strong class="k-label" id="head-key">K1</strong> / <strong class="v-label" id="head-value">V1</strong></div>
-            </div>
-            <p class="note">Sharing K/V does not make the two heads identical: each query computes its own weights. There are 12 query heads and six shared K/V pairs, with 64 features per head.</p>
-            <details class="head-example">
-              <summary>See a worked example of two heads</summary>
-              <p>Suppose two visible state tokens carry values 2 and 10 on one feature. Both heads read those same values, but their queries score the keys differently:</p>
-              <ul>
-                <li>Head A puts 75% on the earlier state: 0.75 × 2 + 0.25 × 10 = <strong>4</strong>.</li>
-                <li>Head B puts 75% on the current state: 0.25 × 2 + 0.75 × 10 = <strong>8</strong>.</li>
-              </ul>
-              <p class="note">Illustrative numbers only. Real heads mix vectors across the allowed tokens.</p>
-            </details>
-            <hr>
-            <h4>What can a query see?</h4>
-            <div id="attention-query-control" hidden>
-              <label class="note" for="attention-query">Choose a query token</label>
-              <select class="attention-query" id="attention-query">
-                <option value="0">Earlier planner value</option><option value="1">Earlier state</option><option value="2">Earlier action</option>
-                <option value="3">Current planner value</option><option value="4" selected>Current state</option><option value="5">Current action</option>
-              </select>
-            </div>
-            <ol class="attention-tokens" id="attention-tokens" aria-label="Illustrated token order">
-              <li>Earlier value<small>Visible</small></li><li>Earlier state<small>Visible</small></li><li>Earlier action<small>Visible</small></li>
-              <li>Current value<small>Visible</small></li><li class="is-query">Current state<small>Query</small></li><li class="is-masked">Current action<small>Masked</small></li>
+      </div>
+      <div class="section-body">
+        <p>At each five-minute step, the simulator asks the battery to choose how much energy to buy or sell and how much capacity to offer across all eight frequency control ancillary service (FCAS) markets. The objective deducts battery wear from energy and FCAS earnings.</p>
+        <p>The initial Decision Transformers learned from trajectories logged by reinforcement-learning policies. None of the tested changes within that approach closed the FCAS-bidding gap to PPO. The paper switches the data source to a planning teacher. The earlier experiments suggest a data bottleneck, but do not isolate it as the sole cause.</p>
+        <figure class="card diagram" aria-labelledby="pipeline-title">
+          <h3 id="pipeline-title">From historical prices to a battery decision</h3>
+          <div class="diagram-stage">
+            <strong>Offline · generate examples and train</strong>
+            <ol class="step-chain" role="list">
+              <li><strong>Historical data</strong><small>Seasonal energy-price profile; current market observations during teacher rollouts.</small></li>
+              <li><strong>Planning teacher</strong><small>Charge waypoints → wear-aware energy planning → greedy FCAS bids.</small></li>
+              <li class="accent-step"><strong>Train the student</strong><small>Learn from the teacher’s actions and the planner-value prompt.</small></li>
             </ol>
-            <p class="note" id="attention-mask-note" aria-live="polite">The state token can use earlier actions and the current planner value, but not the action it is about to predict.</p>
-            <div class="attention-math">Normalise Q and K, then apply RoPE. Score the allowed keys, normalise with softmax, and use those weights to mix V. Finally, join the heads and project back to width 768.<code>head(Q, K, V) = softmax(QKᵀ / √64 + mask) V</code></div>
-            <p class="note">RoPE adds position information to Q and K. The coloured tokens show mask rules, not measured attention weights or fixed roles for any trained head.</p>
           </div>
+          <p class="cache-bridge"><strong>Prepared separately:</strong> A backward pass with no terminal charge target builds the <code>J<sub>t</sub>(SOC)</code> table. Its negative is the value signal for training and price-taking inference.</p>
+          <div class="diagram-stage">
+            <strong>Online · select one action per market interval</strong>
+            <ol class="step-chain" role="list">
+              <li><strong>Recent observations and actions</strong><small>Request a value lookup from the cached table or use the fixed fallback.</small></li>
+              <li class="accent-step"><strong>Trained Decision Transformer</strong><small>One forward pass. No waypoint model or planning solver is called.</small></li>
+              <li><strong>Energy and FCAS commands</strong><small>Apply the next action in the simulator, then repeat with the updated observation.</small></li>
+            </ol>
+          </div>
+          <figcaption class="note">The energy planner is related to Abdulla et al.’s storage-scheduling formulation, not their implementation. Teacher rollouts do not use realised future prices, although historical waypoint labels were computed with perfect foresight.</figcaption>
+        </figure>
+        <figure class="card model-card" aria-labelledby="architecture-title">
+          <h3 id="architecture-title">Inside the Decision Transformer</h3>
+          <p class="note">Read the stack from the bottom up, then look inside its attention layer. There is no separate encoder or cross-attention.</p>
+          <div class="model-grid">
+            <div class="model-stage">
+              <svg class="model-diagram" viewBox="0 0 320 560" role="img" aria-labelledby="architecture-svg-title architecture-svg-desc">
+                <title id="architecture-svg-title">The shipped causal Decision Transformer, read bottom to top</title>
+                <desc id="architecture-svg-desc">Interleaved planner value, state and action tokens are linearly embedded, then fed through eight pre-normalised residual blocks. Each block applies causal grouped-query attention and then a SwiGLU feed-forward layer, each with a residual connection. After final RMSNorm, the state token predicts the energy command and eight FCAS bids.</desc>
+                <defs>
+                  <marker id="model-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#afc6e8"/></marker>
+                  <marker id="model-skip-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#e0bcff"/></marker>
+                  <linearGradient id="attention-fill"><stop stop-color="#133e56"/><stop offset="1" stop-color="#2b305f"/></linearGradient>
+                </defs>
+                <rect x="15" y="149" width="294" height="291" rx="17" fill="none" stroke="#2d4260"/>
+                <rect x="10" y="155" width="294" height="291" rx="17" fill="#141e31" stroke="#547398"/>
+                <text x="28" y="174" class="small-label">RESIDUAL BLOCK ×8</text>
+                <g text-anchor="middle">
+                  <rect x="20" y="12" width="280" height="54" rx="9" fill="#17403e" stroke="#a4efd0"/>
+                  <text x="160" y="34" class="block-label">Mixed action head</text>
+                  <text x="160" y="53" class="small-label">tanh: energy · sigmoid: 8 FCAS bids</text>
+                  <rect x="46" y="87" width="228" height="40" rx="8" fill="#20334f" stroke="#547398"/>
+                  <text x="160" y="103" class="block-label">Final RMSNorm</text>
+                  <text x="160" y="119" class="small-label">from the state token</text>
+
+                  <circle cx="160" cy="191" r="10" fill="#1c2c46" stroke="#e0bcff"/>
+                  <text x="160" y="196" class="block-label">+</text>
+                  <rect x="67" y="218" width="186" height="36" rx="7" fill="#4a3542" stroke="#f2b7a1"/>
+                  <text x="160" y="241" class="block-label">SwiGLU feed-forward</text>
+                  <rect x="94" y="270" width="132" height="27" rx="6" fill="#20334f"/>
+                  <text x="160" y="288" class="small-label">RMSNorm</text>
+                  <circle cx="160" cy="321" r="10" fill="#1c2c46" stroke="#e0bcff"/>
+                  <text x="160" y="326" class="block-label">+</text>
+                  <rect x="54" y="347" width="212" height="48" rx="8" fill="url(#attention-fill)" stroke="#9cddff"/>
+                  <text x="160" y="367" class="block-label">Causal self-attention</text>
+                  <text x="160" y="385" class="small-label">12 Q heads · 6 K/V pairs</text>
+                  <rect x="94" y="410" width="132" height="26" rx="6" fill="#20334f"/>
+                  <text x="160" y="427" class="small-label">RMSNorm</text>
+
+                  <rect x="33" y="467" width="254" height="37" rx="7" fill="#20334f" stroke="#547398"/>
+                  <text x="160" y="484" class="block-label">Linear embeddings</text>
+                  <text x="160" y="498" class="small-label">width 768 · up to 210 timesteps</text>
+                  <rect x="13" y="526" width="95" height="26" rx="5" fill="#40335e" stroke="#e0bcff"/>
+                  <rect x="116" y="526" width="88" height="26" rx="5" fill="#1d4761" stroke="#9cddff"/>
+                  <rect x="212" y="526" width="95" height="26" rx="5" fill="#17403e" stroke="#a4efd0"/>
+                  <text x="60" y="544" class="small-label">Planner value</text>
+                  <text x="160" y="544" class="small-label">State</text>
+                  <text x="260" y="544" class="small-label">Action</text>
+                </g>
+                <path class="flow-arrow" d="M60 526V505"/><path class="flow-arrow" d="M160 526V505"/><path class="flow-arrow" d="M260 526V505"/>
+                <path class="flow-arrow" d="M160 467V437"/><path class="flow-arrow" d="M160 410V396"/><path class="flow-arrow" d="M160 347V332"/><path class="flow-arrow" d="M160 311V298"/>
+                <path class="flow-arrow" d="M160 270V255"/><path class="flow-arrow" d="M160 218V202"/><path class="flow-arrow" d="M160 181V128"/><path class="flow-arrow" d="M160 87V67"/>
+                <path class="skip-path" d="M160 451H280Q290 451 290 441V331Q290 321 280 321H171"/>
+                <path class="skip-path" d="M160 305H41Q31 305 31 295V201Q31 191 41 191H149"/>
+              </svg>
+            </div>
+            <div class="attention-lab" id="attention-lab" aria-labelledby="attention-title">
+              <span class="attention-tag">ZOOM IN · GROUPED-QUERY ATTENTION</span>
+              <h4 id="attention-title">Two questions, one shared source</h4>
+              <p>Every token is projected into queries, keys and values. A head learns what to look for, matches its query to visible keys, then blends the corresponding values.</p>
+              <dl class="qkv-roles">
+                <div><dt class="q-label">Q · Query</dt><dd>What am I looking for?</dd></div>
+                <div><dt class="k-label">K · Key</dt><dd>What can this token match?</dd></div>
+                <div><dt class="v-label">V · Value</dt><dd>What information can it pass on?</dd></div>
+              </dl>
+              <div id="attention-groups" hidden>
+                <p id="attention-groups-label" class="note">Select one of the six head groups:</p>
+                <div class="attention-groups" role="radiogroup" aria-labelledby="attention-groups-label">
+                  <label><input type="radio" name="head-group" value="1" checked><span>Group 1</span></label>
+                  <label><input type="radio" name="head-group" value="2"><span>Group 2</span></label>
+                  <label><input type="radio" name="head-group" value="3"><span>Group 3</span></label>
+                  <label><input type="radio" name="head-group" value="4"><span>Group 4</span></label>
+                  <label><input type="radio" name="head-group" value="5"><span>Group 5</span></label>
+                  <label><input type="radio" name="head-group" value="6"><span>Group 6</span></label>
+                </div>
+              </div>
+              <div class="head-wiring" aria-live="polite">
+                <div class="head-pair"><span class="head-pill" id="head-first">Query 1</span><span class="head-pill" id="head-second">Query 2</span></div>
+                <svg class="head-fork" viewBox="0 0 36 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11 H10 Q16 11 16 17 V24 M0 37 H10 Q16 37 16 31 V24 H36" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                <div class="head-shared">shared <strong class="k-label" id="head-key">K1</strong> / <strong class="v-label" id="head-value">V1</strong></div>
+              </div>
+              <p class="note">Sharing K/V does not make the two heads identical: each query computes its own weights. There are 12 query heads and six shared K/V pairs, with 64 features per head.</p>
+              <details class="head-example">
+                <summary>See a worked example of two heads</summary>
+                <p>Suppose two visible state tokens carry values 2 and 10 on one feature. Both heads read those same values, but their queries score the keys differently:</p>
+                <ul>
+                  <li>Head A puts 75% on the earlier state: 0.75 × 2 + 0.25 × 10 = <strong>4</strong>.</li>
+                  <li>Head B puts 75% on the current state: 0.25 × 2 + 0.75 × 10 = <strong>8</strong>.</li>
+                </ul>
+                <p class="note">Illustrative numbers only. Real heads mix vectors across the allowed tokens.</p>
+              </details>
+              <hr>
+              <h4>What can a query see?</h4>
+              <div id="attention-query-control" hidden>
+                <label class="note" for="attention-query">Choose a query token</label>
+                <select class="attention-query" id="attention-query">
+                  <option value="0">Earlier planner value</option><option value="1">Earlier state</option><option value="2">Earlier action</option>
+                  <option value="3">Current planner value</option><option value="4" selected>Current state</option><option value="5">Current action</option>
+                </select>
+              </div>
+              <ol class="attention-tokens" id="attention-tokens" aria-label="Illustrated token order">
+                <li>Earlier value<small>Visible</small></li><li>Earlier state<small>Visible</small></li><li>Earlier action<small>Visible</small></li>
+                <li>Current value<small>Visible</small></li><li class="is-query">Current state<small>Query</small></li><li class="is-masked">Current action<small>Masked</small></li>
+              </ol>
+              <p class="note" id="attention-mask-note" aria-live="polite">The state token can use earlier actions and the current planner value, but not the action it is about to predict.</p>
+              <div class="attention-math">Normalise Q and K, then apply RoPE. Score the allowed keys, normalise with softmax, and use those weights to mix V. Finally, join the heads and project back to width 768.<code>head(Q, K, V) = softmax(QKᵀ / √64 + mask) V</code></div>
+              <p class="note">RoPE adds position information to Q and K. The coloured tokens show mask rules, not measured attention weights or fixed roles for any trained head.</p>
+            </div>
+          </div>
+          <figcaption class="note">The layout follows the bottom-up residual stacks of <em>Attention Is All You Need</em>, adapted to this decoder-only, value-conditioned policy. The planner token carries scaled cost-to-go (or the fixed fallback), not realised returns.</figcaption>
+        </figure>
+        <div class="callout" id="automode">
+          <h3>How the shipped prompt is selected</h3>
+          <p><code>rtg_mode="auto"</code> uses the state-dependent prompt on the tested price-taking surfaces. Under the tested market-impact model it instead supplies a fixed zero prompt (<code>rtg0.0</code>). This is a robustness choice, not a universal optimum: the state-dependent prompt can still work under impact, and the converse test of the constant prompt on the headline price-taking surfaces was not run for this checkpoint.</p>
         </div>
-        <figcaption class="note">The layout follows the bottom-up residual stacks of <em>Attention Is All You Need</em>, adapted to this decoder-only, value-conditioned policy. The planner token carries scaled cost-to-go (or the fixed fallback), not realised returns.</figcaption>
-      </figure>
-      <div class="callout" id="automode">
-        <h3>How the shipped prompt is selected</h3>
-        <p><code>rtg_mode="auto"</code> uses the state-dependent prompt on the tested price-taking surfaces. Under the tested market-impact model it instead supplies a fixed zero prompt (<code>rtg0.0</code>). This is a robustness choice, not a universal optimum: the state-dependent prompt can still work under impact, and the converse test of the constant prompt on the headline price-taking surfaces was not run for this checkpoint.</p>
       </div>
     </div>
   </section>
 
   <section id="results" aria-labelledby="results-title">
-    <div class="wrap">
+    <div class="wrap section-grid">
+      <div class="section-head">
       <span class="kicker">Price-taking evaluation</span>
       <h2 id="results-title">Competitive means, material PPO seed sensitivity</h2>
-      <p>In these “identity” tests, the battery does not change the prices it receives. We compare the Decision Transformer (DT) with three independently seeded, validation-tuned 4M-step PPO checkpoints. The PPO column is the mean of the three checkpoints within each matched scenario cell; all seed means are also visible in the figure. The DT uses the state-dependent prompt selected by <code>auto</code> on these surfaces.</p>
-      <p><strong>Compare A$/episode within each row, not across rows:</strong> episode durations and battery specifications differ. <em>n</em> counts scenario cells, not independent regions. The intervals are conditional on the observed three PPO checkpoints and do not capture population uncertainty over seeds.</p>
-      <figure class="paper-plot">
-        <a href="paper/manuscript/figures/fig1_main_results.pdf" aria-label="Open the full-size results figure (PDF)"><img src="paper/manuscript/figures/fig1_main_results.png" width="1916" height="785" loading="lazy" alt="Grouped bars compare DT with the mean of three tuned PPO seeds on four surfaces. White points show seed means; the dispatch paired interval crosses zero."></a>
-        <figcaption class="note">Left: DT and three-seed PPO mean with cell-bootstrap intervals; white points are individual PPO seed means. Right: paired differences. Three intervals exclude zero; dispatch-matched includes zero. <a href="paper/manuscript/figures/fig1_main_results.pdf">Open the full-size figure (PDF)</a>.</figcaption>
-      </figure>
-      <figure class="identity">
-        <p class="note scroll-hint">Scroll the table sideways to see every column.</p>
-        <div class="table-wrap" role="region" aria-label="Scrollable price-taking results" tabindex="0">
-          <!-- Provenance P4: ppo_retrain_seed_aggregate_20261125.json and
-               ppo_retrain_stats_20261125.json (three-seed 4M PPO mean; supersedes E3).
-               Ratios are computed from unrounded means. Teacher column: T1, teacher_retention.json. -->
-          <table>
-            <caption>DT versus 4M-step PPO three-seed mean by surface</caption>
-            <thead>
-              <tr><th scope="col">Surface</th><th scope="col" class="num">n</th><th scope="col" class="num">DT<br>A$/episode</th><th scope="col" class="num">PPO mean<br>A$/episode</th><th scope="col">DT ÷ PPO</th><th scope="col" class="num">Paired difference<br>[95% CI], A$</th><th scope="col" class="num">DT as %<br>of teacher</th></tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row">Standard 2024</th><td class="num">30</td><td class="num">16,501</td><td class="num">9,708</td><td><span class="ratio"><meter min="0" max="3" value="1.70" aria-hidden="true"></meter>1.70×</span></td><td class="num">+6,793<br>[4,996, 8,695]</td><td class="num">77%</td></tr>
-              <tr><th scope="row">Dispatch-matched</th><td class="num">12</td><td class="num">33,791</td><td class="num">28,070</td><td><span class="ratio"><meter min="0" max="3" value="1.20" aria-hidden="true"></meter>1.20×</span></td><td class="num">+5,721<br>[−1,769, 10,999]</td><td class="num">70%</td></tr>
-              <tr><th scope="row">Expanded broad-2024</th><td class="num">30</td><td class="num">29,124</td><td class="num">17,214</td><td><span class="ratio"><meter min="0" max="3" value="1.69" aria-hidden="true"></meter>1.69×</span></td><td class="num">+11,910<br>[6,787, 20,435]</td><td class="num">132%</td></tr>
-              <tr><th scope="row">2025 OOD</th><td class="num">6</td><td class="num">30,791</td><td class="num">19,212</td><td><span class="ratio"><meter min="0" max="3" value="1.60" aria-hidden="true"></meter>1.60×</span></td><td class="num">+11,579<br>[3,776, 24,888]</td><td class="num">276%</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <figcaption class="note">Three paired cell-bootstrap intervals exclude zero; dispatch-matched includes zero. Individual PPO seed means are shown in the figure, and one seed reverses three surface rankings. The teacher column is a separate comparison, not part of the PPO statistic.</figcaption>
-      </figure>
-      <p>Dispatch-matched also includes a replay of recorded Dalrymple North dispatch in the simulator. The mean profit favours the DT, but the paired bootstrap interval includes zero. This is supporting evidence, not a settlement backtest. <a href="#behavior">Explore the matched rollouts</a>.</p>
+      </div>
+      <div class="section-body">
+        <p>In these “identity” tests, the battery does not change the prices it receives. We compare the Decision Transformer (DT) with three independently seeded, validation-tuned 4M-step PPO checkpoints. The PPO column is the mean of the three checkpoints within each matched scenario cell; all seed means are also visible in the figure. The DT uses the state-dependent prompt selected by <code>auto</code> on these surfaces.</p>
+        <p><strong>Compare A$/episode within each row, not across rows:</strong> episode durations and battery specifications differ. <em>n</em> counts scenario cells, not independent regions. The intervals are conditional on the observed three PPO checkpoints and do not capture population uncertainty over seeds.</p>
+        <figure class="paper-plot">
+          <a href="paper/manuscript/figures/fig1_main_results.pdf" aria-label="Open the full-size results figure (PDF)"><img src="paper/manuscript/figures/fig1_main_results.png" width="1916" height="785" loading="lazy" alt="Grouped bars compare DT with the mean of three tuned PPO seeds on four surfaces. White points show seed means; the dispatch paired interval crosses zero."></a>
+          <figcaption class="note">Left: DT and three-seed PPO mean with cell-bootstrap intervals; white points are individual PPO seed means. Right: paired differences. Three intervals exclude zero; dispatch-matched includes zero. <a href="paper/manuscript/figures/fig1_main_results.pdf">Open the full-size figure (PDF)</a>.</figcaption>
+        </figure>
+        <figure class="identity">
+          <p class="note scroll-hint">Scroll the table sideways to see every column.</p>
+          <div class="table-wrap" role="region" aria-label="Scrollable price-taking results" tabindex="0">
+            <!-- Provenance P4: ppo_retrain_seed_aggregate_20261125.json and
+                 ppo_retrain_stats_20261125.json (three-seed 4M PPO mean; supersedes E3).
+                 Ratios are computed from unrounded means. Teacher column: T1, teacher_retention.json. -->
+            <table>
+              <caption>DT versus 4M-step PPO three-seed mean by surface</caption>
+              <thead>
+                <tr><th scope="col">Surface</th><th scope="col" class="num">n</th><th scope="col" class="num">DT<br>A$/episode</th><th scope="col" class="num">PPO mean<br>A$/episode</th><th scope="col">DT ÷ PPO</th><th scope="col" class="num">Paired difference<br>[95% CI], A$</th><th scope="col" class="num">DT as %<br>of teacher</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Standard 2024</th><td class="num">30</td><td class="num">16,501</td><td class="num">9,708</td><td><span class="ratio"><meter min="0" max="3" value="1.70" aria-hidden="true"></meter>1.70×</span></td><td class="num">+6,793<br>[4,996, 8,695]</td><td class="num">77%</td></tr>
+                <tr><th scope="row">Dispatch-matched</th><td class="num">12</td><td class="num">33,791</td><td class="num">28,070</td><td><span class="ratio"><meter min="0" max="3" value="1.20" aria-hidden="true"></meter>1.20×</span></td><td class="num">+5,721<br>[−1,769, 10,999]</td><td class="num">70%</td></tr>
+                <tr><th scope="row">Expanded broad-2024</th><td class="num">30</td><td class="num">29,124</td><td class="num">17,214</td><td><span class="ratio"><meter min="0" max="3" value="1.69" aria-hidden="true"></meter>1.69×</span></td><td class="num">+11,910<br>[6,787, 20,435]</td><td class="num">132%</td></tr>
+                <tr><th scope="row">2025 OOD</th><td class="num">6</td><td class="num">30,791</td><td class="num">19,212</td><td><span class="ratio"><meter min="0" max="3" value="1.60" aria-hidden="true"></meter>1.60×</span></td><td class="num">+11,579<br>[3,776, 24,888]</td><td class="num">276%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figcaption class="note">Three paired cell-bootstrap intervals exclude zero; dispatch-matched includes zero. Individual PPO seed means are shown in the figure, and one seed reverses three surface rankings. The teacher column is a separate comparison, not part of the PPO statistic.</figcaption>
+        </figure>
+        <p>Dispatch-matched also includes a replay of recorded Dalrymple North dispatch in the simulator. The mean profit favours the DT, but the paired bootstrap interval includes zero. This is supporting evidence, not a settlement backtest. <a href="#behavior">Explore the matched rollouts</a>.</p>
+      </div>
     </div>
   </section>
 
   <section id="behavior" aria-labelledby="behavior-title">
-    <div class="wrap">
+    <div class="wrap section-grid">
+      <div class="section-head">
       <span class="kicker">Interactive policy traces</span>
       <h2 id="behavior-title">How the policies operate the same battery</h2>
-      <p>Choose a month to inspect the saved six-day South Australian dispatch-matched rollouts. DT, PPO and recorded-dispatch replay use the same price path and the same 8 MWh / 30 MW Dalrymple North battery. Each trace is one episode, not an average or a realised settlement outcome.</p>
-      <p id="trace-status" class="note" role="status">The interactive charts need JavaScript and the site’s saved trace data. You can also <a href="paper/manuscript/figures/fig5_revenue_decomposition.pdf">view the paper’s revenue breakdown (PDF)</a>.</p>
-      <div class="trace-panel" id="trace-viewer" hidden>
-        <div class="trace-controls">
-          <label for="trace-month">Scenario month<select id="trace-month"></select></label>
-          <label for="trace-metric">What to plot
-            <select id="trace-metric">
-              <optgroup label="Battery and market">
-                <option value="dispatch">Energy dispatch (MW)</option>
-                <option value="soc">Stored energy (MWh)</option>
-                <option value="price">Spot price (A$/MWh)</option>
-                <option value="raiseBid">Raise regulation FCAS bid (%)</option>
-                <option value="lowerBid">Lower regulation FCAS bid (%)</option>
-              </optgroup>
-              <optgroup label="Cumulative financial results">
-                <option value="profit">Net profit (A$)</option>
-                <option value="energy">Energy revenue (A$)</option>
-                <option value="fcas">FCAS revenue, all services (A$)</option>
-                <option value="wear">Degradation cost (A$)</option>
-              </optgroup>
-            </select>
-          </label>
-          <label for="trace-window">Time window<select id="trace-window"><option value="all">Full episode</option></select></label>
-          <label for="trace-scale">Vertical scale
-            <select id="trace-scale">
-              <option value="robust">Focus on typical data</option>
-              <option value="exact">Fit every visible point</option>
-              <option value="physical">Physical limits</option>
-            </select>
-          </label>
-          <span class="trace-scale-note" id="trace-scale-note"></span>
-        </div>
-        <fieldset class="trace-policies" id="trace-policies">
-          <legend>Show policies</legend>
-          <label class="trace-dt"><input type="checkbox" value="dt" checked><span class="trace-swatch" aria-hidden="true"></span> DT</label>
-          <label class="trace-ppo"><input type="checkbox" value="ppo" checked><span class="trace-swatch" aria-hidden="true"></span> PPO</label>
-          <label class="trace-replay"><input type="checkbox" value="replay" checked><span class="trace-swatch" aria-hidden="true"></span> Dispatch replay</label>
-        </fieldset>
-        <div id="trace-frame">
-          <svg id="trace-chart" class="trace-chart" role="img" aria-labelledby="trace-chart-title"><title id="trace-chart-title">Policy rollout chart</title></svg>
-          <div class="trace-tooltip" id="trace-tooltip" role="tooltip" hidden></div>
-        </div>
-        <div class="trace-scrub"><label for="trace-time">Inspect half-hour bin</label><input id="trace-time" type="range" min="0" max="287" value="0" aria-describedby="trace-reading"></div>
-        <p id="trace-reading" class="trace-reading"></p>
-        <p id="trace-note" class="note architecture-note"></p>
       </div>
-      <p class="note architecture-note">Source: the historical shipped-v2cal dispatch-matched traces cited in provenance E3 and D2. Their PPO trace is the old 204,800-step reference retained for qualitative inspection, not the corrected three-seed 4M PPO comparator used in the headline table. <a id="trace-data" href="website-assets/dispatch-v2cal.json">Download the plotted series (JSON)</a>.</p>
+      <div class="section-body">
+        <p>Choose a month to inspect the saved six-day South Australian dispatch-matched rollouts. DT, PPO and recorded-dispatch replay use the same price path and the same 8 MWh / 30 MW Dalrymple North battery. Each trace is one episode, not an average or a realised settlement outcome.</p>
+        <p id="trace-status" class="note" role="status">The interactive charts need JavaScript and the site’s saved trace data. You can also <a href="paper/manuscript/figures/fig5_revenue_decomposition.pdf">view the paper’s revenue breakdown (PDF)</a>.</p>
+        <div class="trace-panel" id="trace-viewer" hidden>
+          <div class="trace-controls">
+            <label for="trace-month">Scenario month<select id="trace-month"></select></label>
+            <label for="trace-metric">What to plot
+              <select id="trace-metric">
+                <optgroup label="Battery and market">
+                  <option value="dispatch">Energy dispatch (MW)</option>
+                  <option value="soc">Stored energy (MWh)</option>
+                  <option value="price">Spot price (A$/MWh)</option>
+                  <option value="raiseBid">Raise regulation FCAS bid (%)</option>
+                  <option value="lowerBid">Lower regulation FCAS bid (%)</option>
+                </optgroup>
+                <optgroup label="Cumulative financial results">
+                  <option value="profit">Net profit (A$)</option>
+                  <option value="energy">Energy revenue (A$)</option>
+                  <option value="fcas">FCAS revenue, all services (A$)</option>
+                  <option value="wear">Degradation cost (A$)</option>
+                </optgroup>
+              </select>
+            </label>
+            <label for="trace-window">Time window<select id="trace-window"><option value="all">Full episode</option></select></label>
+            <label for="trace-scale">Vertical scale
+              <select id="trace-scale">
+                <option value="robust">Focus on typical data</option>
+                <option value="exact">Fit every visible point</option>
+                <option value="physical">Physical limits</option>
+              </select>
+            </label>
+            <span class="trace-scale-note" id="trace-scale-note"></span>
+          </div>
+          <fieldset class="trace-policies" id="trace-policies">
+            <legend>Show policies</legend>
+            <label class="trace-dt"><input type="checkbox" value="dt" checked><span class="trace-swatch" aria-hidden="true"></span> DT</label>
+            <label class="trace-ppo"><input type="checkbox" value="ppo" checked><span class="trace-swatch" aria-hidden="true"></span> PPO</label>
+            <label class="trace-replay"><input type="checkbox" value="replay" checked><span class="trace-swatch" aria-hidden="true"></span> Dispatch replay</label>
+          </fieldset>
+          <div id="trace-frame">
+            <svg id="trace-chart" class="trace-chart" role="img" aria-labelledby="trace-chart-title"><title id="trace-chart-title">Policy rollout chart</title></svg>
+            <div class="trace-tooltip" id="trace-tooltip" role="tooltip" hidden></div>
+          </div>
+          <div class="trace-scrub"><label for="trace-time">Inspect half-hour bin</label><input id="trace-time" type="range" min="0" max="287" value="0" aria-describedby="trace-reading"></div>
+          <p id="trace-reading" class="trace-reading"></p>
+          <p id="trace-note" class="note architecture-note"></p>
+        </div>
+        <p class="note architecture-note">Source: the historical shipped-v2cal dispatch-matched traces cited in provenance E3 and D2. Their PPO trace is the old 204,800-step reference retained for qualitative inspection, not the corrected three-seed 4M PPO comparator used in the headline table. <a id="trace-data" href="website-assets/dispatch-v2cal.json">Download the plotted series (JSON)</a>.</p>
+      </div>
     </div>
   </section>
 
   <section id="impact" aria-labelledby="impact-title">
-    <div class="wrap">
+    <div class="wrap section-grid">
+      <div class="section-head">
       <span class="kicker">Market-impact stress test</span>
       <h2 id="impact-title">Price impact is sensitive to the PPO checkpoint</h2>
-      <p>The impact model adjusts the simulated energy price with a piecewise merit-order curve and reduces FCAS prices according to battery enablement relative to estimated market depth. It is an approximation, not a full market re-clear.</p>
-      <!-- 2026-11-25: ppo_retrain_seed_aggregate_20261125.json and impact seed outputs. -->
-      <p>Against the within-cell mean of the three new PPO seeds, the shipped <code>rtg0.0</code> fallback wins <strong>8/9 scenario–battery cells</strong> by a mean <strong>A$79,736 per episode</strong> (95% bootstrap CI [A$29,842, A$132,933]). But PPO seed-specific DT/PPO ratios are <strong>2.26×, 0.91× and 2.96×</strong>, so there is no stable universal gate pass.</p>
-      <figure class="impact">
-        <div class="table-wrap">
-          <table>
-            <caption>Fixed-fallback DT ÷ three-seed PPO mean under modelled market impact</caption>
-            <thead><tr><th scope="col">Battery</th><th scope="col">Ratio of means</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Small</th><td><span class="ratio"><meter min="0" max="3" value="1.81" aria-hidden="true"></meter>1.81×</span></td></tr>
-              <tr><th scope="row">Hornsdale-class</th><td><span class="ratio"><meter min="0" max="3" value="1.53" aria-hidden="true"></meter>1.53×</span></td></tr>
-              <tr><th scope="row">Torrens Island-class</th><td><span class="ratio"><meter min="0" max="3" value="1.63" aria-hidden="true"></meter>1.63×</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <figcaption class="note">These are ratios to the within-battery mean of the three tuned PPO checkpoints. Across individual seeds, the overall ratio ranges from 0.91× to 2.96×.</figcaption>
-      </figure>
+      </div>
+      <div class="section-body">
+        <p>The impact model adjusts the simulated energy price with a piecewise merit-order curve and reduces FCAS prices according to battery enablement relative to estimated market depth. It is an approximation, not a full market re-clear.</p>
+        <!-- 2026-11-25: ppo_retrain_seed_aggregate_20261125.json and impact seed outputs. -->
+        <p>Against the within-cell mean of the three new PPO seeds, the shipped <code>rtg0.0</code> fallback wins <strong>8/9 scenario–battery cells</strong> by a mean <strong>A$79,736 per episode</strong> (95% bootstrap CI [A$29,842, A$132,933]). But PPO seed-specific DT/PPO ratios are <strong>2.26×, 0.91× and 2.96×</strong>, so there is no stable universal gate pass.</p>
+        <figure class="impact">
+          <div class="table-wrap">
+            <table>
+              <caption>Fixed-fallback DT ÷ three-seed PPO mean under modelled market impact</caption>
+              <thead><tr><th scope="col">Battery</th><th scope="col">Ratio of means</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Small</th><td><span class="ratio"><meter min="0" max="3" value="1.81" aria-hidden="true"></meter>1.81×</span></td></tr>
+                <tr><th scope="row">Hornsdale-class</th><td><span class="ratio"><meter min="0" max="3" value="1.53" aria-hidden="true"></meter>1.53×</span></td></tr>
+                <tr><th scope="row">Torrens Island-class</th><td><span class="ratio"><meter min="0" max="3" value="1.63" aria-hidden="true"></meter>1.63×</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figcaption class="note">These are ratios to the within-battery mean of the three tuned PPO checkpoints. Across individual seeds, the overall ratio ranges from 0.91× to 2.96×.</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
   <section id="limitations" aria-labelledby="limits-title">
-    <div class="wrap">
+    <div class="wrap section-grid">
+      <div class="section-head">
       <span class="kicker">Scope and limitations</span>
       <h2 id="limits-title">What the tests do and do not establish</h2>
-      <ul class="limits">
-        <li><strong>Tested:</strong> held-out dates, including 2025 in regions seen during training, plus a separate test with a per-interval price-impact approximation. The teacher and evaluation share a simulator, and the results depend on the battery efficiency and degradation assumptions.</li>
-        <li><strong>Not tested:</strong> unseen regions, live-market readiness or sim-to-real transfer. The impact model does not re-clear the market or model competitors’ bids and network constraints.</li>
-        <li><strong>Uncertainty:</strong> some surfaces have few cells and cells from the same region may be correlated. The paired intervals are the primary statistical evidence; they do not imply that every cell favours the DT.</li>
-        <li><strong>Open ablation and reproduction caveat:</strong> the study does not isolate whether the planner-value prompt improves on reward-derived return conditioning on the same corpus. The scaling recorded in the checkpoint sidecar is authoritative for inference but does not reproduce exactly from the available corpus.</li>
-      </ul>
-      <p class="note">See §7 of the <a href="https://github.com/mrvictoru/energydecision/blob/main/paper/manuscript/main.tex">current manuscript source</a> and the <a href="https://github.com/mrvictoru/energydecision/blob/main/docs/known_issues.md">modelling caveats</a>.</p>
+      </div>
+      <div class="section-body">
+        <ul class="limits">
+          <li><strong>Tested:</strong> held-out dates, including 2025 in regions seen during training, plus a separate test with a per-interval price-impact approximation. The teacher and evaluation share a simulator, and the results depend on the battery efficiency and degradation assumptions.</li>
+          <li><strong>Not tested:</strong> unseen regions, live-market readiness or sim-to-real transfer. The impact model does not re-clear the market or model competitors’ bids and network constraints.</li>
+          <li><strong>Uncertainty:</strong> some surfaces have few cells and cells from the same region may be correlated. The paired intervals are the primary statistical evidence; they do not imply that every cell favours the DT.</li>
+          <li><strong>Open ablation and reproduction caveat:</strong> the study does not isolate whether the planner-value prompt improves on reward-derived return conditioning on the same corpus. The scaling recorded in the checkpoint sidecar is authoritative for inference but does not reproduce exactly from the available corpus.</li>
+        </ul>
+        <p class="note">See §7 of the <a href="https://github.com/mrvictoru/energydecision/blob/main/paper/manuscript/main.tex">current manuscript source</a> and the <a href="https://github.com/mrvictoru/energydecision/blob/main/docs/known_issues.md">modelling caveats</a>.</p>
+      </div>
     </div>
   </section>
 
   <section id="artifacts" aria-labelledby="artifacts-title">
-    <div class="wrap">
+    <div class="wrap section-grid">
+      <div class="section-head">
       <span class="kicker">Paper and code</span>
       <h2 id="artifacts-title">Read, inspect or reproduce</h2>
-      <div class="grid">
-        <a class="card" href="paper/manuscript/draft_paper_NeurIPS_2026.pdf">
-          <h3>Latest preprint (PDF)</h3><p class="note">Method, evaluation, limitations and appendices.</p>
-        </a>
-        <a class="card" href="https://github.com/mrvictoru/energydecision/blob/main/paper/manuscript/main.tex">
-          <h3>LaTeX source</h3><p class="note">The manuscript behind the preprint.</p>
-        </a>
-        <a class="card" href="https://github.com/mrvictoru/energydecision">
-          <h3>GitHub repository</h3><p class="note">Simulator, policy implementation, evaluation configs and tests.</p>
-        </a>
-        <a class="card" href="https://huggingface.co/mrvictoru/energydecision-dt-v2-sdp">
-          <h3>Shipped model on Hugging Face</h3><p class="note"><code>aemo_dt_sdp_jtsoc_v2cal.pt</code>, inference sidecar and seasonal price profiles.</p>
-        </a>
-        <a class="card" href="https://huggingface.co/datasets/mrvictoru/AEMO_simulated_trade_sdp">
-          <h3>Hugging Face dataset repository</h3><p class="note">Use <code>dt_trajectories_jtsoc_v2cal_conservative.parquet</code> for the shipped corpus. <code>dt_trajectories_jtsoc_combined.parquet</code> remains available as the historical v1 corpus.</p>
-        </a>
-        <a class="card" href="https://github.com/mrvictoru/energydecision/blob/main/paper/audit/provenance.tsv">
-          <h3>Provenance table</h3><p class="note">Claim-by-claim links to the numerical evidence.</p>
-        </a>
-        <a class="card" href="https://github.com/mrvictoru/energydecision/tree/main/paper/audit">
-          <h3>Audit material</h3><p class="note">Saved statistics, audit scripts and dated findings.</p>
-        </a>
       </div>
-      <p class="callout">Start with the <a href="https://github.com/mrvictoru/energydecision#reproduce-the-paper">reproduction instructions in the repository README</a> to verify the corrected three-seed PPO aggregate from the released audit artifact without retraining.</p>
+      <div class="section-body">
+        <div class="grid">
+          <a class="card" href="paper/manuscript/draft_paper_NeurIPS_2026.pdf">
+            <h3>Latest preprint (PDF)</h3><p class="note">Method, evaluation, limitations and appendices.</p>
+          </a>
+          <a class="card" href="https://github.com/mrvictoru/energydecision/blob/main/paper/manuscript/main.tex">
+            <h3>LaTeX source</h3><p class="note">The manuscript behind the preprint.</p>
+          </a>
+          <a class="card" href="https://github.com/mrvictoru/energydecision">
+            <h3>GitHub repository</h3><p class="note">Simulator, policy implementation, evaluation configs and tests.</p>
+          </a>
+          <a class="card" href="https://huggingface.co/mrvictoru/energydecision-dt-v2-sdp">
+            <h3>Shipped model on Hugging Face</h3><p class="note"><code>aemo_dt_sdp_jtsoc_v2cal.pt</code>, inference sidecar and seasonal price profiles.</p>
+          </a>
+          <a class="card" href="https://huggingface.co/datasets/mrvictoru/AEMO_simulated_trade_sdp">
+            <h3>Hugging Face dataset repository</h3><p class="note">Use <code>dt_trajectories_<wbr>jtsoc_v2cal_<wbr>conservative.parquet</code> for the shipped corpus. <code>dt_trajectories_<wbr>jtsoc_<wbr>combined.parquet</code> remains available as the historical v1 corpus.</p>
+          </a>
+          <a class="card" href="https://github.com/mrvictoru/energydecision/blob/main/paper/audit/provenance.tsv">
+            <h3>Provenance table</h3><p class="note">Claim-by-claim links to the numerical evidence.</p>
+          </a>
+          <a class="card" href="https://github.com/mrvictoru/energydecision/tree/main/paper/audit">
+            <h3>Audit material</h3><p class="note">Saved statistics, audit scripts and dated findings.</p>
+          </a>
+        </div>
+        <p class="callout">Start with the <a href="https://github.com/mrvictoru/energydecision#reproduce-the-paper">reproduction instructions in the repository README</a> to verify the corrected three-seed PPO aggregate from the released audit artifact without retraining.</p>
+      </div>
     </div>
   </section>
 
   <section id="track-household" class="household" aria-labelledby="household-title">
-    <div class="wrap">
+    <div class="wrap section-grid">
+      <div class="section-head">
       <span class="kicker">Separate benchmark · Not part of this preprint</span>
       <h2 id="household-title">Household / Ausgrid solar-battery control</h2>
-      <p>The residential benchmark studies solar self-consumption and retail tariffs. In its modern telemetry re-baseline, the reported net-of-wear gain is limited to the unconstrained short held-out test on real data; longer and constrained tests are net-negative and can clip at state-of-charge limits. The efficiency-matched perfect-foresight oracle still leads, and the previous forecasting advantage was not sustained after recalibration.</p>
-      <p><a href="https://github.com/mrvictoru/energydecision/tree/main/docs/household">Read the separate household benchmark</a></p>
+      </div>
+      <div class="section-body">
+        <p>The residential benchmark studies solar self-consumption and retail tariffs. In its modern telemetry re-baseline, the reported net-of-wear gain is limited to the unconstrained short held-out test on real data; longer and constrained tests are net-negative and can clip at state-of-charge limits. The efficiency-matched perfect-foresight oracle still leads, and the previous forecasting advantage was not sustained after recalibration.</p>
+        <p><a href="https://github.com/mrvictoru/energydecision/tree/main/docs/household">Read the separate household benchmark</a></p>
+      </div>
     </div>
   </section>
 </main>
@@ -548,5 +657,33 @@ code { font: inherit; overflow-wrap: anywhere; }
 <footer><div class="wrap"><p class="note"><strong>energydecision</strong> · Research code and simulator evidence · <a href="#top">Back to top</a></p></div></footer>
 <script src="website-assets/rollout-viewer.js" defer></script>
 <script src="website-assets/attention-explorer.js" defer></script>
+
+<script>
+  (function () {
+    const root = document.documentElement;
+    const button = document.getElementById("theme-toggle");
+    if (!button) return;
+    const light = document.getElementById("theme-color-light");
+    const dark = document.getElementById("theme-color-dark");
+
+    function paint(theme) {
+      root.setAttribute("data-theme", theme);
+      button.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+      button.setAttribute("title", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+      if (light && dark) {
+        light.setAttribute("content", theme === "dark" ? "#211f1c" : "#f4efea");
+        dark.setAttribute("content", theme === "dark" ? "#211f1c" : "#f4efea");
+      }
+    }
+
+    paint(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+    button.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      try { localStorage.setItem("energydecision-theme", next); } catch (error) { /* storage blocked */ }
+      paint(next);
+    });
+  })();
+</script>
 </body>
 </html>
