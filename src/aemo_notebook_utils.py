@@ -674,6 +674,7 @@ def run_sb3_episodes(
     random_episode_start: bool = True,
     deterministic: bool = True,
     device: str = "auto",
+    allow_action_space_truncation: bool = False,
 ) -> list[pl.DataFrame]:
     resolved_variant = resolve_battery_variants([battery_variant])[0]
     env_fns = make_aemo_env_fns(
@@ -690,12 +691,42 @@ def run_sb3_episodes(
     )
     vec_env = DummyVecEnv(env_fns)
     try:
-        model = load_sb3_model(
-            algorithm=algorithm,
-            model_path=model_path,
-            env=vec_env,
-            device=device,
-        )
+        if allow_action_space_truncation:
+            # Explicit post-submission protocol comparison: evaluate a policy
+            # trained on a wider action space (e.g. 9-D full_fcas) inside a
+            # narrower environment action envelope (e.g. legacy 3-D
+            # multi_market).  SB3's default space check rejects this; load
+            # without binding the env, verify the leading action dimensions are
+            # compatible, and let the environment consume its own leading dims.
+            model_cls = get_sb3_model_class(algorithm)
+            model = model_cls.load(str(Path(model_path).resolve()), env=None, device=device)
+            env_shape = tuple(vec_env.action_space.shape)
+            model_shape = tuple(model.action_space.shape)
+            if (
+                len(env_shape) != 1
+                or len(model_shape) != 1
+                or model_shape[0] < env_shape[0]
+            ):
+                raise ValueError(
+                    "allow_action_space_truncation requires 1-D action spaces with "
+                    f"model dim >= env dim; got model={model_shape}, env={env_shape}"
+                )
+            n = env_shape[0]
+            if (
+                np.any(model.action_space.low[:n] > vec_env.action_space.low + 1e-6)
+                or np.any(model.action_space.high[:n] < vec_env.action_space.high - 1e-6)
+            ):
+                raise ValueError(
+                    "allow_action_space_truncation: leading model action bounds do not "
+                    f"contain env bounds (model={model.action_space}, env={vec_env.action_space})"
+                )
+        else:
+            model = load_sb3_model(
+                algorithm=algorithm,
+                model_path=model_path,
+                env=vec_env,
+                device=device,
+            )
         episode_data = run_sb3_model_on_vec_env(
             model,
             vec_env,

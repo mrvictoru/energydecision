@@ -599,6 +599,7 @@ class AEMOAgent:
                  rtg_value: float = 0.0,
                  dt_gamma: float = 0.99,
                  rtg_mode: str = "constant",
+                 rtg_update_mode: str = "reward_decay",
                  reset_seed: Optional[int] = None,
                  reset_options: Optional[Dict[str, Any]] = None,
                  fcas_raise_threshold: float | None = None,
@@ -645,6 +646,18 @@ class AEMOAgent:
             )
         self.requested_rtg_mode = rtg_mode
         self.rtg_mode = self._resolve_rtg_mode(rtg_mode)
+        # Constant-prompt update convention:
+        #   'reward_decay' (default, historical) updates the scalar prompt each
+        #                   step via stable_rtg_update (realised-reward inverse
+        #                   discount with a clamp);
+        #   'fixed'         holds the initial scalar prompt constant at every
+        #                   step (for the fixed-vs-decaying RTG ablation).
+        if rtg_update_mode not in ("reward_decay", "fixed"):
+            raise ValueError(
+                f"Unsupported rtg_update_mode={rtg_update_mode!r}; "
+                "use 'reward_decay' or 'fixed'."
+            )
+        self.rtg_update_mode = rtg_update_mode
         self._jtsoc_ctg: np.ndarray | None = None
         self._jtsoc_soc_levels: np.ndarray | None = None
         self.dt_states_buffer = []
@@ -1701,6 +1714,8 @@ class AEMOAgent:
                         next_soc = self._obs_soc_kwh(next_obs)
                         next_rtg = self._lookup_jtsoc_rtg(
                             self.env.current_step, next_soc)
+                    elif self.rtg_update_mode == 'fixed':
+                        next_rtg = float(self.rtg_value)
                     else:
                         next_rtg = stable_rtg_update(
                             self.dt_rtgs_buffer[-1], reward,

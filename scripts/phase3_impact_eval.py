@@ -311,7 +311,12 @@ if __name__ == "__main__":
                                             profit=result_mi.total_profit,
                                             energy=result_mi.energy_revenue,
                                             fcas=result_mi.fcas_revenue,
-                                            deg=0.0, steps=result_mi.n_intervals, time_s=0.0))
+                                            deg=0.0, steps=result_mi.n_intervals, time_s=0.0,
+                                            mi_converged=result_mi.converged,
+                                            mi_iterations=result_mi.iterations,
+                                            mi_price_residual=result_mi.price_residual,
+                                            mi_price_residual_relative=result_mi.price_residual_relative,
+                                            mi_endpoint_clip_rate=result_mi.endpoint_clip_rate))
                         save_results(results)
                         print(f"    {'oracle_mi':>10}: ${result_mi.total_profit:>9,.0f}  (E=${result_mi.energy_revenue:>6,.0f}  F=${result_mi.fcas_revenue:>6,.0f})  0.0s")
 

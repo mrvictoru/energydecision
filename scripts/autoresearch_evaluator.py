@@ -496,6 +496,10 @@ def _dt_rtg_mode(policy_cfg: dict[str, Any]) -> str:
     return str(policy_cfg.get("rtg_mode", "constant")).lower()
 
 
+def _dt_rtg_update_mode(policy_cfg: dict[str, Any]) -> str:
+    return str(policy_cfg.get("rtg_update_mode", "reward_decay")).lower()
+
+
 def run_dt_episodes(
     *,
     processed_data: pl.DataFrame,
@@ -513,6 +517,7 @@ def run_dt_episodes(
     base_seed: int,
     dt_gamma: float = 0.99,
     rtg_mode: str = "constant",
+    rtg_update_mode: str = "reward_decay",
 ) -> list[pl.DataFrame]:
     """Roll out the DT candidate across ``num_episodes`` episodes in lockstep,
     batching the transformer forward pass per step over all active episodes.
@@ -547,6 +552,7 @@ def run_dt_episodes(
                 rtg_value=rtg_value,
                 dt_gamma=dt_gamma,
                 rtg_mode=rtg_mode,
+                rtg_update_mode=rtg_update_mode,
                 reset_seed=base_seed + episode_idx if random_episode_start else None,
             )
             episode_df, _ = agent.run_episode()
@@ -633,10 +639,13 @@ def run_dt_episodes(
                 }
             )
             b["actions"][-1] = action_vec
-            next_rtg = stable_rtg_update(
-                b["rtgs"][-1], float(reward),
-                dt_gamma=dt_gamma, initial_rtg=float(rtg_value),
-            )
+            if rtg_update_mode == "fixed":
+                next_rtg = float(rtg_value)
+            else:
+                next_rtg = stable_rtg_update(
+                    b["rtgs"][-1], float(reward),
+                    dt_gamma=dt_gamma, initial_rtg=float(rtg_value),
+                )
             b["states"].append(np.asarray(obs, dtype=np.float32).copy())
             b["actions"].append(np.zeros(model.act_dim, dtype=np.float32))
             b["rtgs"].append(next_rtg)
@@ -698,6 +707,7 @@ def run_policy_episodes(
             rtg_value=_dt_rtg_value(policy_cfg, training_summary),
             base_seed=base_seed,
             rtg_mode=_dt_rtg_mode(policy_cfg),
+            rtg_update_mode=_dt_rtg_update_mode(policy_cfg),
         )
 
     if policy_kind == "dt_soc_oracle":
@@ -762,6 +772,9 @@ def run_policy_episodes(
             random_episode_start=random_episode_start,
             deterministic=bool(policy_cfg.get("deterministic", True)),
             device=str(policy_cfg.get("device", "auto")),
+            allow_action_space_truncation=bool(
+                policy_cfg.get("allow_action_space_truncation", False)
+            ),
         )
 
     if policy_kind == "oracle":

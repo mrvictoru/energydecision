@@ -46,6 +46,13 @@ class OracleResult:
     per_step_energy_revenue: np.ndarray  # (T,) energy revenue per step
     solver_status: int
     solver_message: str
+    # Oracle_MI fixed-point diagnostics (None for the plain PT solve).
+    converged: Optional[bool] = None
+    iterations: Optional[int] = None
+    price_residual: Optional[float] = None
+    price_residual_relative: Optional[float] = None
+    profit_history: list = field(default_factory=list)
+    endpoint_clip_rate: Optional[float] = None
 
 
 # ---------------------------------------------------------------------------
@@ -433,11 +440,12 @@ class AEMOOracleSolver:
         supply_curves: pl.DataFrame,
         fcas_depth: pl.DataFrame,
         impact_intensity: float = 1.0,
-        max_iter: int = 5,
+        max_iter: int = 25,
         tol: float = 1e-3,
         verbose: bool = False,
         soc_waypoints: dict[int, float] | None = None,
         deg_cost_per_mwh: float = 0.0,
+        price_tol: float = 1e-3,
     ) -> OracleResult:
         """
         Oracle_MI: impact-aware LP via iterative price convergence.
@@ -486,79 +494,100 @@ class AEMOOracleSolver:
                         svc_map[svc_name] = float(row[c] or 0)
                 fcas_depth_map[ts] = svc_map
 
-        # --- Iterative fixed-point loop ---
-        current_prices = prices
-        prev_profit = -1e12
+        # --- Iterative fixed-point loop -------------------------------------
+        # Anchor every price update to the *base* (input) prices.  The old loop
+        # updated from current_prices, which accumulated the impact delta on
+        # already-impacted prices at every iteration (and multiplied the FCAS
+        # attenuation repeatedly), so it was not a fixed-point map at all.
+        base_prices = prices
+        current_prices = prices.clone()
+        prev_profit: float | None = None
+        profit_history: list[dict] = []
+        converged = False
+        iterations = 0
+        price_residual = float("nan")
+        price_residual_relative = float("nan")
+        endpoint_clip_rate = float("nan")
         result = None
 
         for iteration in range(max_iter):
             result = self.solve(current_prices, verbose=False,
                                 soc_waypoints=soc_waypoints,
                                 deg_cost_per_mwh=deg_cost_per_mwh)
+            iterations = iteration + 1
+
+            # Apply the impact map to the *base* prices using this iteration's
+            # trajectory.  This is the direct fixed-point residual T(P) - P.
+            new_rrp, new_fcas, map_diag = compute_impacted_prices(
+                base_prices=base_prices,
+                supply_map=supply_map,
+                fcas_depth_map=fcas_depth_map,
+                optimal_dispatch=result.optimal_dispatch,
+                optimal_raise_bids=result.optimal_raise_bids,
+                optimal_lower_bids=result.optimal_lower_bids,
+                impact_intensity=impact_intensity,
+            )
+            endpoint_clip_rate = float(map_diag["endpoint_clip_rate"])
+            cur_rrp = current_prices['RRP'].to_numpy().astype(float)
+            rrp_residual = float(np.max(np.abs(new_rrp - cur_rrp))) if cur_rrp.size else 0.0
+            fcas_residual = 0.0
+            for i, svc in enumerate(FCAS_SERVICES):
+                col = f'FCAS_{svc}'
+                if col in current_prices.columns:
+                    cur_col = current_prices[col].to_numpy().astype(float)
+                    if cur_col.size:
+                        fcas_residual = max(fcas_residual, float(np.max(np.abs(new_fcas[:, i] - cur_col))))
+            price_residual = max(rrp_residual, fcas_residual)
+            price_scale = max(
+                1.0,
+                float(np.max(np.abs(cur_rrp))) if cur_rrp.size else 1.0,
+                float(np.max(np.abs(new_rrp))) if new_rrp.size else 1.0,
+            )
+            price_residual_relative = price_residual / price_scale
+            profit_change = (
+                abs(result.total_profit - prev_profit)
+                if prev_profit is not None else float("inf")
+            )
+            profit_rel = (
+                profit_change / max(1.0, abs(prev_profit))
+                if prev_profit is not None else float("inf")
+            )
+            profit_history.append({
+                "iteration": iteration,
+                "profit": float(result.total_profit),
+                "energy_revenue": float(result.energy_revenue),
+                "fcas_revenue": float(result.fcas_revenue),
+                "profit_change": float(profit_change) if np.isfinite(profit_change) else None,
+                "profit_change_relative": float(profit_rel) if np.isfinite(profit_rel) else None,
+                "price_residual_max_abs": float(price_residual),
+                "price_residual_relative": float(price_residual_relative),
+                "endpoint_clip_rate": float(endpoint_clip_rate),
+            })
 
             if verbose:
                 tag = "identity" if iteration == 0 else f"iter {iteration}"
                 print(f"  [Oracle_MI] {tag}: profit=${result.total_profit:,.0f} "
-                      f"(energy ${result.energy_revenue:,.0f} + FCAS ${result.fcas_revenue:,.0f})")
+                      f"(energy ${result.energy_revenue:,.0f} + FCAS ${result.fcas_revenue:,.0f}) "
+                      f"residual=${price_residual:,.4f} rel={price_residual_relative:.3e} "
+                      f"clip={endpoint_clip_rate:.3f}")
 
-            profit_change = abs(result.total_profit - prev_profit)
-            if iteration > 0 and profit_change < tol * abs(prev_profit) + 0.1:
+            # Converged only when both the fixed-point price residual and the
+            # profit change are small.  At iteration 0 prev_profit is None, so
+            # residual alone decides whether the base prices are already a fixed
+            # point (e.g. a zero-dispatch / no-impact case).
+            if (
+                price_residual_relative <= price_tol
+                and (prev_profit is None or profit_rel <= tol)
+            ):
+                converged = True
                 if verbose:
-                    print(f"  [Oracle_MI] Converged at iter {iteration}")
+                    print(f"  [Oracle_MI] Converged at iter {iteration} "
+                          f"(max price residual ${price_residual:,.4f})")
                 break
+
             prev_profit = result.total_profit
-
-            # Apply impact model: compute realized prices from trajectory
-            T = result.n_intervals
-            new_rrp = np.zeros(T)
-            new_fcas = np.zeros((T, N_FCAS))
-            ts_list = []
-            if 'SETTLEMENTDATE' in current_prices.columns:
-                ts_list = [int(dt.timestamp()) if hasattr(dt, 'timestamp') else int(dt)
-                           for dt in current_prices['SETTLEMENTDATE']]
-
-            for t in range(T):
-                net_disp = result.optimal_dispatch[t]
-                demand = float(current_prices['TOTALDEMAND'][t]) if 'TOTALDEMAND' in current_prices.columns else 1000.0
-                ts = ts_list[t] if ts_list else t
-
-                # Energy impact: shift supply curve to clear at base_rrp, then compute
-                # marginal effect of battery dispatch at that operating point.
-                sup = supply_map.get(ts)
-                if sup is not None and demand > 0:
-                    costs, cum_mw = sup
-                    # Calibrate: shift supply curve so it clears at base_rrp.
-                    baseline = float(np.interp(demand, cum_mw, costs))
-                    shift = float(current_prices['RRP'][t]) - baseline
-                    costs_adj = costs + shift
-                    eff = demand - net_disp  # discharge reduces effective demand
-                    if eff <= cum_mw[0]:
-                        sup_price = costs_adj[0]
-                    elif eff >= cum_mw[-1]:
-                        sup_price = costs_adj[-1]
-                    else:
-                        sup_price = float(np.interp(eff, cum_mw, costs_adj))
-                    new_rrp[t] = float(current_prices['RRP'][t]) + impact_intensity * (sup_price - float(current_prices['RRP'][t]))
-                else:
-                    new_rrp[t] = float(current_prices['RRP'][t])
-
-                # FCAS impact
-                for i, svc in enumerate(FCAS_SERVICES):
-                    col = f'FCAS_{svc}'
-                    bp = float(current_prices[col][t]) if col in current_prices.columns else 0.0
-                    if svc in FCAS_SERVICES_RAISE:
-                        bmw = result.optimal_raise_bids[t, FCAS_SERVICES_RAISE.index(svc)]
-                    else:
-                        bmw = result.optimal_lower_bids[t, FCAS_SERVICES_LOWER.index(svc)]
-                    if bmw > 0 and bp > 0:
-                        svc_map = fcas_depth_map.get(ts, {})
-                        dp = svc_map.get(svc.upper(), 0.0)
-                        if dp > 0:
-                            bp = max(bp * (1.0 - impact_intensity * bmw / (dp + bmw)), 0.0)
-                    new_fcas[t, i] = bp
-
-            # Build updated prices for next iteration
-            new_price_df = current_prices.clone()
+            # Update from base prices, not from the already-impacted prices.
+            new_price_df = base_prices.clone()
             new_price_df = new_price_df.with_columns(pl.Series('RRP', new_rrp))
             for i, svc in enumerate(FCAS_SERVICES):
                 col = f'FCAS_{svc}'
@@ -566,8 +595,129 @@ class AEMOOracleSolver:
                     new_price_df = new_price_df.with_columns(pl.Series(col, new_fcas[:, i]))
             current_prices = new_price_df
 
+        assert result is not None
+        result.converged = bool(converged)
+        result.iterations = int(iterations)
+        result.price_residual = None if not np.isfinite(price_residual) else float(price_residual)
+        result.price_residual_relative = (
+            None if not np.isfinite(price_residual_relative) else float(price_residual_relative)
+        )
+        result.profit_history = profit_history
+        result.endpoint_clip_rate = (
+            None if not np.isfinite(endpoint_clip_rate) else float(endpoint_clip_rate)
+        )
+        if not converged and verbose:
+            print(f"  [Oracle_MI] NOT CONVERGED after {iterations} iterations "
+                  f"(max price residual ${price_residual:,.4f})")
         if verbose:
             print(f"  [Oracle_MI] Final: ${result.total_profit:,.0f}/ep "
-                  f"(energy ${result.energy_revenue:,.0f} + FCAS ${result.fcas_revenue:,.0f})")
+                  f"(energy ${result.energy_revenue:,.0f} + FCAS ${result.fcas_revenue:,.0f}); "
+                  f"converged={converged}")
 
         return result
+
+
+def compute_impacted_prices(
+    *,
+    base_prices: pl.DataFrame,
+    supply_map: dict[int, tuple[np.ndarray, np.ndarray]],
+    fcas_depth_map: dict[int, dict[str, float]],
+    optimal_dispatch: np.ndarray,
+    optimal_raise_bids: np.ndarray,
+    optimal_lower_bids: np.ndarray,
+    impact_intensity: float = 1.0,
+) -> tuple[np.ndarray, np.ndarray, dict]:
+    """Direct market-impact price map anchored to base prices.
+
+    ``optimal_dispatch`` follows the LP convention: positive = discharge
+    (reduces effective demand / price), negative = charge (raises demand /
+    price).  Output prices are a pure function of the base frame and the
+    supplied trajectory, so iterating ``solve_mi`` never accumulates prior
+    iterations' impact deltas.
+    """
+    T = int(len(optimal_dispatch))
+    if 'RRP' in base_prices.columns:
+        base_rrp = base_prices['RRP'].to_numpy().astype(float)
+    else:
+        base_rrp = np.zeros(T, dtype=float)
+    base_demand = (
+        base_prices['TOTALDEMAND'].to_numpy().astype(float)
+        if 'TOTALDEMAND' in base_prices.columns
+        else np.full(T, 1000.0, dtype=float)
+    )
+    ts_list = []
+    if 'SETTLEMENTDATE' in base_prices.columns:
+        ts_list = [
+            int(dt.timestamp()) if hasattr(dt, 'timestamp') else int(dt)
+            for dt in base_prices['SETTLEMENTDATE']
+        ]
+    base_fcas = np.zeros((T, N_FCAS), dtype=float)
+    for i, svc in enumerate(FCAS_SERVICES):
+        col = f'FCAS_{svc}'
+        if col in base_prices.columns:
+            base_fcas[:, i] = base_prices[col].to_numpy().astype(float)
+
+    new_rrp = np.zeros(T, dtype=float)
+    new_fcas = np.zeros((T, N_FCAS), dtype=float)
+    n_curve_intervals = 0
+    n_endpoint_clipped = 0
+    n_missing_curve = 0
+    n_nonpositive_demand = 0
+
+    for t in range(T):
+        net_disp = float(optimal_dispatch[t])
+        demand = float(base_demand[t]) if t < len(base_demand) else 1000.0
+        ts = ts_list[t] if t < len(ts_list) else t
+        base_price_t = float(base_rrp[t]) if t < len(base_rrp) else 0.0
+
+        sup = supply_map.get(ts)
+        if sup is None:
+            new_rrp[t] = base_price_t
+            n_missing_curve += 1
+        elif demand <= 0:
+            new_rrp[t] = base_price_t
+            n_nonpositive_demand += 1
+        else:
+            costs, cum_mw = sup
+            # Recalibrate the raw fuel-tier curve once to the base interval RRP
+            # (shift is constant in demand, so interp(demand, adj) == base_rrp).
+            baseline = float(np.interp(demand, cum_mw, costs))
+            shift = base_price_t - baseline
+            costs_adj = costs + shift
+            eff = demand - net_disp  # discharge reduces effective demand
+            n_curve_intervals += 1
+            if eff <= cum_mw[0]:
+                sup_price = float(costs_adj[0])
+                n_endpoint_clipped += 1
+            elif eff >= cum_mw[-1]:
+                sup_price = float(costs_adj[-1])
+                n_endpoint_clipped += 1
+            else:
+                sup_price = float(np.interp(eff, cum_mw, costs_adj))
+            new_rrp[t] = base_price_t + impact_intensity * (sup_price - base_price_t)
+
+        # FCAS impact is also anchored to the base FCAS price (no repeated
+        # multiplicative attenuation across iterations).
+        for i, svc in enumerate(FCAS_SERVICES):
+            bp_base = float(base_fcas[t, i])
+            bp = bp_base
+            if svc in FCAS_SERVICES_RAISE:
+                bmw = float(optimal_raise_bids[t, FCAS_SERVICES_RAISE.index(svc)])
+            else:
+                bmw = float(optimal_lower_bids[t, FCAS_SERVICES_LOWER.index(svc)])
+            if bmw > 0 and bp_base > 0:
+                svc_map = fcas_depth_map.get(ts, {})
+                dp = svc_map.get(svc.upper(), 0.0)
+                if dp > 0:
+                    bp = max(bp_base * (1.0 - impact_intensity * bmw / (dp + bmw)), 0.0)
+            new_fcas[t, i] = bp
+
+    denom = max(1, n_curve_intervals)
+    diagnostics = {
+        "n_curve_intervals": n_curve_intervals,
+        "n_endpoint_clipped": n_endpoint_clipped,
+        "endpoint_clip_rate": n_endpoint_clipped / denom,
+        "n_missing_curve": n_missing_curve,
+        "n_nonpositive_demand": n_nonpositive_demand,
+    }
+    return new_rrp, new_fcas, diagnostics

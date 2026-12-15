@@ -1,0 +1,70 @@
+# Post-submission Priority-A commands (2026-12-15)
+# All Python jobs run inside distrobox container energydecision-gpu from repo root.
+# Branch: post-arxiv-a-20261215 (base commit d63e2b2)
+
+# --- environment / checkpoint checks -----------------------------------------
+distrobox enter energydecision-gpu -- python3 -c "import torch,sys; print(sys.version.split()[0], torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else None)"
+sha256sum models/aemo/dt/aemo_dt_sdp_jtsoc_v2cal.pt models/aemo_sb3/ppo_retrain_20261125/tuned_seed{0,1,2}_4003k.zip
+python3 scripts/post_arxiv_a_make_eval_configs.py --out-dir eval_output/post_arxiv_a_20261215/expanded_multi_market/configs --action-mode multi_market --parallel-workers 8 --parallelize-dt true
+
+# --- scenario cache (3 impact scenarios; /tmp/scenario_cache) ---------------
+distrobox enter energydecision-gpu -- python3 scripts/post_arxiv_a_impact_eval.py --prepare-cache
+# scenario cache files: /tmp/scenario_cache/{sa1_oct_2024,sa1_nov_2024,vic1_oct_2024}.pkl
+
+# --- smoke / config validation ------------------------------------------------
+rm -rf eval_output/post_arxiv_a_20261215/smoke_impact
+distrobox enter energydecision-gpu -- python3 scripts/post_arxiv_a_impact_eval.py \
+  --out-dir eval_output/post_arxiv_a_20261215/smoke_impact \
+  --dt-spec "j_t_soc,0.0,fixed,jtsoc" \
+  --dt-spec "constant,0.0,reward_decay,const_rtg0.0_decay" \
+  --ppo-tags tuned_seed0 --run-oracle \
+  --only-scenario sa1_oct_2024 --only-battery small --shard-index 0 --num-shards 1
+# fresh 1-episode multi_market DT smoke (config: eval_output/post_arxiv_a_20261215/expanded_multi_market/smoke/config.json)
+distrobox enter energydecision-gpu -- bash -c 'cd <repo-root> && AEMO_CACHE_ONLY=1 python3 scripts/autoresearch_evaluator.py --surface-manifest-path models/aemo/dt/aemo_dt_sdp_jtsoc_v2cal_loss_surface_manifest.json --model-path models/aemo/dt/aemo_dt_sdp_jtsoc_v2cal.pt --loss-csv-path models/aemo/dt/aemo_dt_sdp_jtsoc_v2cal_loss.csv --evaluation-config eval_output/post_arxiv_a_20261215/expanded_multi_market/smoke/config.json --output-dir eval_output/post_arxiv_a_20261215/expanded_multi_market/smoke/out --device auto'
+
+# --- expanded broad-2024 protocol comparison ---------------------------------
+# Full_fcas DT + 3 PPO seed artifacts are reused frozen canonical outputs verified for
+# action_mode/action_dim=9 and manifest identity (expanded_full_fcas_existing.json).
+# Fresh multi_market PPO evaluation (allow_action_space_truncation=true configs):
+distrobox enter energydecision-gpu -- bash <repo-root>/eval_output/post_arxiv_a_20261215/expanded_multi_market/ppo/run_ppos.sh
+# (wrapper runs 3 concurrent autoresearch_evaluator.py calls for tuned_seed0/1/2 with
+#  eval_output/post_arxiv_a_20261215/expanded_multi_market/configs/expanded_multi_market__<tag>.json
+#  writing eval_output/post_arxiv_a_20261215/expanded_multi_market/ppo/<tag>)
+# Exact counterfactual re-pricing of frozen full_fcas logs under legacy 3-D
+# multi_market FCAS accounting, validated against fresh 1-episode DT smoke:
+distrobox enter energydecision-gpu -- bash -c 'cd <repo-root> && python3 scripts/post_arxiv_a_reconstruct_multi_market.py --dt-log eval_output/physics_v2/expanded_full_v2cal/heldout_logs/candidate_dt_heldout_logs.parquet --ppo-dir eval_output/ppo_retrain_20261125/expanded_full --out-root eval_output/post_arxiv_a_20261215/expanded_multi_market/reconstructed_from_full_fcas --validate-smoke-dt-dir eval_output/post_arxiv_a_20261215/expanded_multi_market/smoke/out'
+# Paired statistics (fresh multi_market PPO + paired counterfactual):
+distrobox enter energydecision-gpu -- bash -c 'cd <repo-root> && python3 scripts/post_arxiv_a_expanded_compare.py --full-fcas-dt-dir eval_output/physics_v2/expanded_full_v2cal --full-fcas-ppo-root eval_output/ppo_retrain_20261125/expanded_full --multi-market-dt-dir eval_output/post_arxiv_a_20261215/expanded_multi_market/reconstructed_from_full_fcas/dt --multi-market-ppo-root eval_output/post_arxiv_a_20261215/expanded_multi_market/ppo --out eval_output/post_arxiv_a_20261215/expanded_compare.json'
+distrobox enter energydecision-gpu -- bash -c 'cd <repo-root> && python3 scripts/post_arxiv_a_expanded_compare.py --full-fcas-dt-dir eval_output/physics_v2/expanded_full_v2cal --full-fcas-ppo-root eval_output/ppo_retrain_20261125/expanded_full --multi-market-dt-dir eval_output/post_arxiv_a_20261215/expanded_multi_market/reconstructed_from_full_fcas/dt --multi-market-ppo-root eval_output/post_arxiv_a_20261215/expanded_multi_market/reconstructed_from_full_fcas/ppo --out eval_output/post_arxiv_a_20261215/expanded_compare_counterfactual_paired.json'
+# Existing 9-D action-dimension validation (frozen full_fcas artifacts):
+# written by inline python check -> eval_output/post_arxiv_a_20261215/expanded_full_fcas_existing.json
+
+# --- Oracle_MI diagnostics (corrected direct-map solve, 20 iterations) --------
+distrobox enter energydecision-gpu -- bash <repo-root>/eval_output/post_arxiv_a_20261215/oracle_mi/run_shards.sh
+python3 scripts/post_arxiv_a_analyze_oracle.py --cells-dir eval_output/post_arxiv_a_20261215/oracle_mi/cells --out eval_output/post_arxiv_a_20261215/oracle_mi/oracle_mi_summary.json
+
+# --- full impact matrix (3.1/3.2/3.4) -----------------------------------------
+# Attempt 1 (4 process shards while checking parallel scaling) was valuable only as
+# a throughput test: 4 concurrent processes each ~4x slower (GPU compute bound).
+# It was stopped after 4 cells and preserved under impact_attempt1_4shards_fp32_aborted/.
+# Final single-process exact-fp32 matrix (81 tasks: 45 DT cells + 27 PPO cells + 9 Oracle):
+distrobox enter energydecision-gpu -- bash <repo-root>/eval_output/post_arxiv_a_20261215/impact/run_command.sh > eval_output/post_arxiv_a_20261215/impact/logs/full.log 2>&1
+# run_command.sh runs scripts/post_arxiv_a_impact_eval.py with:
+#   --dt-spec j_t_soc,0.0,fixed,jtsoc
+#   --dt-spec constant,-5.0,reward_decay,const_rtg-5.0_decay
+#   --dt-spec constant,0.0,reward_decay,const_rtg0.0_decay
+#   --dt-spec constant,5.0,reward_decay,const_rtg5.0_decay
+#   --dt-spec constant,0.0,fixed,const_rtg0.0_fixed
+#   --ppo-tags tuned_seed0 tuned_seed1 tuned_seed2 --run-oracle
+#   --shard-index 0 --num-shards 1
+python3 scripts/post_arxiv_a_analyze_impact.py --cells-dir eval_output/post_arxiv_a_20261215/impact/cells --out eval_output/post_arxiv_a_20261215/impact/impact_analysis.json
+python3 scripts/post_arxiv_a_build_results.py --root eval_output/post_arxiv_a_20261215 --out eval_output/post_arxiv_a_20261215/results.json
+
+# --- tests / integrity ---------------------------------------------------------
+distrobox enter energydecision-gpu -- bash -c 'cd <repo-root> && python3 -m pytest tests/ -q'
+# 398 passed, 8 warnings in 23.10s
+git diff --check
+
+# --- provenance manifest -------------------------------------------------------
+# generated with scripts/log_artifact.py; see eval_output/post_arxiv_a_20261215/manifest.json
+# and paper/audit/artifacts/post_arxiv_a_20261215/manifest.json
