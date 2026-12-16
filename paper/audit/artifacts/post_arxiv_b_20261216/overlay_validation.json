@@ -1,0 +1,30 @@
+{
+  "overlay_dir": "eval_output/post_arxiv_b_20261216/data_cache_standard_overlay",
+  "validation": {
+    "sa1_jan_2024": {
+      "n_steps": 1728,
+      "max_abs_feature_diff": 2.977612068022495e-08
+    },
+    "sa1_mar_2024": {
+      "n_steps": 1728,
+      "max_abs_feature_diff": 2.9795334199889112e-08
+    },
+    "sa1_may_2024": {
+      "n_steps": 1728,
+      "max_abs_feature_diff": 2.9739473328405097e-08
+    },
+    "sa1_jul_2024": {
+      "n_steps": 1728,
+      "max_abs_feature_diff": 2.9784169575108876e-08
+    },
+    "sa1_sep_2024": {
+      "n_steps": 1728,
+      "max_abs_feature_diff": 2.9786450861379876e-08
+    },
+    "sa1_nov_2024": {
+      "n_steps": 1728,
+      "max_abs_feature_diff": 4.2972709168864753e-08
+    }
+  },
+  "note": "Compared all 17 time/market observation features over the full 1,728-step scenario against canonical seed-0 rollout reference cache observations; max diff is float32 rounding (<5e-8). Raw inputs are identical apart from <=5e-13 float fetch noise; processed-data hash cache keys differ because they hash full raw float rows."
+}

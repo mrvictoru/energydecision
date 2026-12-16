@@ -129,12 +129,29 @@ def main() -> None:
     ap.add_argument("--data-cache", default="data/aemo_eval_mirror_20261125")
     ap.add_argument("--out-prefix", default="configs/aemo_autoresearch_evaluator.ppo_retrain")
     ap.add_argument("--skip-existing", action="store_true", default=True)
+    ap.add_argument("--primary-tag", default=None,
+                    help="force the pre-specified primary checkpoint tag instead of re-selecting the median")
+    ap.add_argument("--surfaces", nargs="+", default=None,
+                    help="optional subset of surface keys to run")
     args = ap.parse_args()
 
     run_dir = ROOT / args.run_dir
     eval_root = ROOT / args.eval_root
     selection = select_checkpoints(run_dir, args.seeds)
     primary = selection["primary_tag"]
+    if args.primary_tag is not None:
+        if args.primary_tag not in args.seeds or args.primary_tag not in selection["seeds"]:
+            raise SystemExit(f"--primary-tag {args.primary_tag!r} not in --seeds")
+        selection["primary_tag"] = args.primary_tag
+        selection["primary_tag_forced"] = True
+        primary = args.primary_tag
+    if args.surfaces is not None:
+        bad = [s for s in args.surfaces if s not in SURFACE_ORDER]
+        if bad:
+            raise SystemExit(f"unknown surfaces: {bad}")
+        wanted_surfaces = set(args.surfaces)
+    else:
+        wanted_surfaces = set(SURFACE_ORDER)
     (eval_root / "checkpoint_selection.json").write_text(json.dumps(selection, indent=2))
     print(f"primary seed (median validation): {primary}")
     for tag in selection["ranking_by_validation"]:
@@ -145,6 +162,8 @@ def main() -> None:
         )
 
     for surface in SURFACE_ORDER:
+        if surface not in wanted_surfaces:
+            continue
         for tag in [primary] + [t for t in args.seeds if t != primary]:
             out_dir = eval_root / surface / tag
             if (out_dir / "heldout_metrics_by_scenario.csv").is_file():

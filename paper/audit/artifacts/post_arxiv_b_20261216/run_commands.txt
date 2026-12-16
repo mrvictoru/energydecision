@@ -1,0 +1,88 @@
+# Post-submission Priority-B commands (2026-12-16): extra tuned PPO seeds 3 and 4
+# All Python jobs run inside distrobox container energydecision-gpu from repo root.
+# Working branch: post-arxiv-a-20261215 (PR #38 branch; no push, manuscript untouched).
+
+# --- pre-flight / copies (new run dir only; canonical dir untouched) ---------
+mkdir -p models/aemo_sb3/ppo_retrain_b_20261216 paper/audit/artifacts/post_arxiv_b_20261216 eval_output/post_arxiv_b_20261216
+for s in 0 1 2; do
+  cp -p models/aemo_sb3/ppo_retrain_20261125/tuned_seed${s}_4003k.zip models/aemo_sb3/ppo_retrain_b_20261216/
+  cp -p models/aemo_sb3/ppo_retrain_20261125/tuned_seed${s}_meta.json models/aemo_sb3/ppo_retrain_b_20261216/
+  cp -p models/aemo_sb3/ppo_retrain_20261125/tuned_seed${s}_history.json models/aemo_sb3/ppo_retrain_b_20261216/
+  cp -p models/aemo_sb3/ppo_retrain_20261125/tuned_seed${s}_validation_*.json models/aemo_sb3/ppo_retrain_b_20261216/
+done
+cp -p models/aemo_sb3/ppo_retrain_20261125/data_split_manifest.json models/aemo_sb3/ppo_retrain_b_20261216/data_split_manifest.original.json
+# SHA-256 of copied tuned_seed0..2 checkpoints verified against
+# paper/audit/artifacts/ppo_retrain_20261125.json (all matched).
+
+# --- read-only-safe standard normalization overlay for SA1 2024 files -------
+# The canonical dispatch run rewrote SA1 2024 mirror files with dispatch-only
+# stats; this reconstructs the pre-dispatch standard-normalized state in a new
+# overlay without modifying data/aemo_eval_mirror_20261125/ and validates it
+# against canonical seed-0 rollout observations.
+distrobox enter energydecision-gpu -- python3 scripts/post_arxiv_b_prepare_overlay.py
+distrobox enter energydecision-gpu -- python3 scripts/post_arxiv_b_prepare_overlay.py --validate-only
+
+# --- Phase 2: train tuned seeds 3 and 4 (exact frozen protocol command) ------
+distrobox enter energydecision-gpu -- bash models/aemo_sb3/ppo_retrain_b_20261216/run_train_b.sh
+# equivalent to, for s in 3 4:
+#   python3 scripts/ppo_retrain_aemo.py train \
+#     --out-dir models/aemo_sb3/ppo_retrain_b_20261216 \
+#     --tag tuned_seed${s} \
+#     --config-json models/aemo_sb3/ppo_retrain_20261125/optuna/best_params.json \
+#     --seed ${s} --timesteps 4000000 \
+#     --milestones 250000 500000 1000000 2000000 4000000
+
+# --- Phase 3: pre-registration (written before any new test outcome) --------
+# paper/audit/artifacts/post_arxiv_b_20261216/pre_registration.md
+
+# --- Phase 4a: copy frozen canonical seed 0-2 evaluation outputs ------------
+for surf in standard_year dispatch_year expanded_full fresh_2025; do
+  mkdir -p eval_output/post_arxiv_b_20261216/$surf
+  for s in 0 1 2; do
+    cp -a eval_output/ppo_retrain_20261125/$surf/tuned_seed${s} eval_output/post_arxiv_b_20261216/$surf/
+  done
+done
+
+# --- Phase 4b: generate eval configs for seeds 3 and 4 ----------------------
+for s in 3 4; do
+  distrobox enter energydecision-gpu -- python3 scripts/ppo_retrain_make_eval_configs.py \
+    --model models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed${s}_4003k.zip \
+    --tag tuned_seed${s} \
+    --cache-root eval_output/post_arxiv_b_20261216/reference_cache \
+    --data-cache eval_output/post_arxiv_b_20261216/data_cache_standard_overlay \
+    --out-prefix configs/aemo_autoresearch_evaluator.post_arxiv_b \
+    --surfaces standard_year expanded_full fresh_2025 \
+    --policies ppo_reference --fit-global-stats false
+  distrobox enter energydecision-gpu -- python3 scripts/ppo_retrain_make_eval_configs.py \
+    --model models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed${s}_4003k.zip \
+    --tag tuned_seed${s} \
+    --cache-root eval_output/post_arxiv_b_20261216/reference_cache \
+    --data-cache data/aemo_eval_mirror_20261125 \
+    --out-prefix configs/aemo_autoresearch_evaluator.post_arxiv_b \
+    --surfaces dispatch_year \
+    --policies ppo_reference --fit-global-stats false
+done
+
+# --- Phase 4c: identity-surface evaluations (all five seeds; primary fixed) -
+distrobox enter energydecision-gpu -- bash models/aemo_sb3/ppo_retrain_b_20261216/run_eval_b.sh
+# invocation 1: standard_year expanded_full fresh_2025, overlay data cache,
+#   --seeds tuned_seed0..4 --primary-tag tuned_seed0
+# invocation 2: dispatch_year, data/aemo_eval_mirror_20261125,
+#   --seeds tuned_seed0..4 --primary-tag tuned_seed0
+
+# --- Phase 4d: nine-cell market-impact stress test for seeds 3 and 4 --------
+distrobox enter energydecision-gpu -- bash models/aemo_sb3/ppo_retrain_b_20261216/run_impact_b.sh
+# equivalent to, for s in 3 4:
+#   python3 scripts/ppo_retrain_impact_eval.py \
+#     --ppo-model models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed${s}_4003k.zip \
+#     --dt-checkpoint models/aemo/dt/aemo_dt_sdp_jtsoc_v2cal.pt \
+#     --dt-config models/aemo/dt/aemo_dt_sdp_jtsoc_v2cal_model_kwargs.json \
+#     --dt-label stagec_v2cal_auto \
+#     --results-path eval_output/post_arxiv_b_20261216/impact/results_tuned_seed${s}_ppo_only.json \
+#     --policies ppo --rtg 0.0 --rtg-mode auto
+
+# --- Phase 4e: 3-seed sanity + 5-seed aggregates + REML hierarchical model ---
+distrobox enter energydecision-gpu -- python3 scripts/post_arxiv_b_analyze.py \
+  --eval-root eval_output/post_arxiv_b_20261216 \
+  --out paper/audit/artifacts/post_arxiv_b_20261216/results.json \
+  --csv-dir paper/audit/artifacts/post_arxiv_b_20261216

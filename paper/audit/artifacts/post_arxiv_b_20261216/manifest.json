@@ -1,0 +1,2162 @@
+{
+  "schema": "energydecision.artifact_provenance.v1",
+  "generated_at_utc": "2026-12-16T15:05:20+00:00",
+  "status": "success",
+  "git": {
+    "commit": "48cfbc1ae4edc8d36bfedf8db3b821188db70a12",
+    "branch": "post-arxiv-a-20261215",
+    "dirty": true,
+    "changed_tracked_files": [
+      "scripts/ppo_retrain_run_evaluations.py"
+    ],
+    "untracked_files_count": 11
+  },
+  "runtime": {
+    "python": "3.10.12",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.35"
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "commands": [
+    "distrobox enter energydecision-gpu -- python3 scripts/post_arxiv_b_prepare_overlay.py",
+    "distrobox enter energydecision-gpu -- python3 scripts/post_arxiv_b_prepare_overlay.py --validate-only",
+    "distrobox enter energydecision-gpu -- bash models/aemo_sb3/ppo_retrain_b_20261216/run_train_b.sh",
+    "for s in 3 4; do distrobox enter energydecision-gpu -- python3 scripts/ppo_retrain_make_eval_configs.py --model models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed${s}_4003k.zip --tag tuned_seed${s} --cache-root eval_output/post_arxiv_b_20261216/reference_cache --data-cache eval_output/post_arxiv_b_20261216/data_cache_standard_overlay --out-prefix configs/aemo_autoresearch_evaluator.post_arxiv_b --surfaces standard_year expanded_full fresh_2025 --policies ppo_reference --fit-global-stats false; distrobox enter energydecision-gpu -- python3 scripts/ppo_retrain_make_eval_configs.py --model models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed${s}_4003k.zip --tag tuned_seed${s} --cache-root eval_output/post_arxiv_b_20261216/reference_cache --data-cache data/aemo_eval_mirror_20261125 --out-prefix configs/aemo_autoresearch_evaluator.post_arxiv_b --surfaces dispatch_year --policies ppo_reference --fit-global-stats false; done",
+    "distrobox enter energydecision-gpu -- bash models/aemo_sb3/ppo_retrain_b_20261216/run_eval_b.sh",
+    "distrobox enter energydecision-gpu -- bash models/aemo_sb3/ppo_retrain_b_20261216/run_impact_b.sh",
+    "distrobox enter energydecision-gpu -- python3 scripts/post_arxiv_b_analyze.py --eval-root eval_output/post_arxiv_b_20261216 --out paper/audit/artifacts/post_arxiv_b_20261216/results.json --csv-dir paper/audit/artifacts/post_arxiv_b_20261216"
+  ],
+  "configs": [
+    {
+      "path": "models/aemo_sb3/ppo_retrain_20261125/optuna/best_params.json",
+      "exists": true,
+      "sha256": "66e7f46b8851c1d69d4426a00301a60a8e29888fe33a5a26b17564c7f9f32153",
+      "size_bytes": 512,
+      "mtime_utc": "2026-11-24T17:57:33+00:00",
+      "content": {
+        "overrides": {
+          "learning_rate": 0.0009197770682218488,
+          "gamma": 0.9760663067420267,
+          "clip_range": 0.21809493791874596,
+          "ent_coef": 3.271042702312801e-07,
+          "vf_coef": 0.46762666136247577,
+          "n_steps": 512,
+          "policy_kwargs": {
+            "net_arch": [
+              400,
+              300
+            ]
+          },
+          "net_arch_label": "400x300"
+        },
+        "score": 29125.7515988718,
+        "name": "optuna_trial_6",
+        "validation": "fixed 40-episode pre-2024 validation set (see data_split_manifest.json)",
+        "trial": 6
+      }
+    },
+    {
+      "path": "models/aemo_sb3/ppo_retrain_b_20261216/data_split_manifest.json",
+      "exists": true,
+      "sha256": "ef120a3315fcef0d1bc2f5ffa4a578c01cc140cb70365d5e929d3a475cd12276",
+      "size_bytes": 11604,
+      "mtime_utc": "2026-12-16T13:42:17+00:00",
+      "content": {
+        "schema": "energydecision.ppo_retrain.protocol.v1",
+        "generated_at": "2026-12-16T21:42:17",
+        "git_sha": "48cfbc1ae4edc8d36bfedf8db3b821188db70a12",
+        "git_status_short": "M scripts/ppo_retrain_run_evaluations.py\n?? paper/audit/artifacts/post_arxiv_b_20261216/\n?? scripts/post_arxiv_b_analyze.py\n?? scripts/post_arxiv_b_prepare_overlay.py",
+        "versions": {
+          "python": "3.10.12",
+          "torch": "2.9.0+cu130",
+          "stable_baselines3": "2.8.0",
+          "polars": "1.41.0",
+          "numpy": "2.2.6",
+          "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.35"
+        },
+        "device_note": "PPO MlpPolicy trained on CPU (SB3 recommends CPU for MLPs); identical algorithm, faster wall clock than cuda for this workload.",
+        "protocol": {
+          "regions": [
+            "NSW1",
+            "QLD1",
+            "TAS1",
+            "SA1",
+            "VIC1"
+          ],
+          "battery_variants": [
+            {
+              "name": "medium_1c",
+              "capacity_mwh": 10.0,
+              "max_power_mw": 10.0,
+              "init_soc_ratio": 0.5
+            },
+            {
+              "name": "large_07c",
+              "capacity_mwh": 50.0,
+              "max_power_mw": 35.0,
+              "init_soc_ratio": 0.5
+            },
+            {
+              "name": "small_05c",
+              "capacity_mwh": 2.0,
+              "max_power_mw": 1.0,
+              "init_soc_ratio": 0.5
+            },
+            {
+              "name": "fast_375c",
+              "capacity_mwh": 8.0,
+              "max_power_mw": 30.0,
+              "init_soc_ratio": 0.5
+            }
+          ],
+          "step_duration_hours": 0.08333333333333333,
+          "train_episode_hours": 168,
+          "train_max_step": 2016,
+          "validation_episode_hours": 144.0,
+          "validation_max_step": 1728,
+          "train_fraction": 0.8,
+          "validation_window_fractions": [
+            0.1,
+            0.55
+          ],
+          "n_envs": 20,
+          "action_mode": "full_fcas",
+          "degradation_mode": "real_world",
+          "degradation_chemistry": "LFP",
+          "degradation_temperature": 30.0,
+          "market_impact": "identity",
+          "random_episode_start": true,
+          "train_data_era": "pre-2024 (2021-01-01 .. 2023-12-01)",
+          "test_era_seen_in_training": false,
+          "env_construction": "one env per (region x battery variant); regions are NOT concatenated, unlike retrain_sb3_full_fcas.py which interleaves all 5 regions row-by-row after sorting by SETTLEMENTDATE."
+        },
+        "data_files": {
+          "NSW1": {
+            "path": "data/aemo/processed_NSW1_2021-01-01_2023-04-01_0.0833h.parquet",
+            "sha256": "0fbabbbd7361373a066672c6e0f5b7e4fa09b030fe4c5cf35b9d8840bab9ba2f",
+            "rows": 236160,
+            "columns": [
+              "SETTLEMENTDATE",
+              "RRP",
+              "TOTALDEMAND",
+              "REGIONID",
+              "FCAS_LOWERREG",
+              "FCAS_RAISEREG",
+              "FCAS_LOWER5MIN",
+              "FCAS_LOWER6SEC",
+              "FCAS_RAISE5MIN",
+              "FCAS_RAISE6SEC",
+              "FCAS_LOWER60SEC",
+              "FCAS_RAISE60SEC",
+              "GEN_wind",
+              "GEN_solar",
+              "hour_sin",
+              "hour_cos",
+              "day_sin",
+              "day_cos",
+              "is_peak",
+              "RRP_normalized",
+              "DEMAND_normalized",
+              "FCAS_LOWERREG_normalized",
+              "FCAS_RAISEREG_normalized",
+              "FCAS_LOWER5MIN_normalized",
+              "FCAS_LOWER6SEC_normalized",
+              "FCAS_RAISE5MIN_normalized",
+              "FCAS_RAISE6SEC_normalized",
+              "FCAS_LOWER60SEC_normalized",
+              "FCAS_RAISE60SEC_normalized",
+              "GEN_wind_pct",
+              "GEN_solar_pct"
+            ],
+            "min_settlementdate": "2021-01-01 00:05:00",
+            "max_settlementdate": "2023-04-01 00:00:00",
+            "expected_start": "2021-01-01",
+            "expected_end": "2023-04-01"
+          },
+          "QLD1": {
+            "path": "data/aemo/processed_QLD1_2021-01-01_2023-04-01_0.0833h.parquet",
+            "sha256": "a995f37ba3d2e9545f8206c54dfd8e87d6016a588524a3cc77204b5d6aa2afb3",
+            "rows": 236160,
+            "columns": [
+              "SETTLEMENTDATE",
+              "RRP",
+              "TOTALDEMAND",
+              "REGIONID",
+              "FCAS_LOWERREG",
+              "FCAS_RAISEREG",
+              "FCAS_LOWER5MIN",
+              "FCAS_LOWER6SEC",
+              "FCAS_RAISE5MIN",
+              "FCAS_RAISE6SEC",
+              "FCAS_LOWER60SEC",
+              "FCAS_RAISE60SEC",
+              "GEN_wind",
+              "GEN_solar",
+              "hour_sin",
+              "hour_cos",
+              "day_sin",
+              "day_cos",
+              "is_peak",
+              "RRP_normalized",
+              "DEMAND_normalized",
+              "FCAS_LOWERREG_normalized",
+              "FCAS_RAISEREG_normalized",
+              "FCAS_LOWER5MIN_normalized",
+              "FCAS_LOWER6SEC_normalized",
+              "FCAS_RAISE5MIN_normalized",
+              "FCAS_RAISE6SEC_normalized",
+              "FCAS_LOWER60SEC_normalized",
+              "FCAS_RAISE60SEC_normalized",
+              "GEN_wind_pct",
+              "GEN_solar_pct"
+            ],
+            "min_settlementdate": "2021-01-01 00:05:00",
+            "max_settlementdate": "2023-04-01 00:00:00",
+            "expected_start": "2021-01-01",
+            "expected_end": "2023-04-01"
+          },
+          "TAS1": {
+            "path": "data/aemo/processed_TAS1_2021-01-01_2023-04-01_0.0833h.parquet",
+            "sha256": "f28a4d14a582b9d7647e6255bc4392bdd34b30325eb403de40a3422ba526ca5f",
+            "rows": 236160,
+            "columns": [
+              "SETTLEMENTDATE",
+              "RRP",
+              "TOTALDEMAND",
+              "REGIONID",
+              "FCAS_LOWERREG",
+              "FCAS_RAISEREG",
+              "FCAS_LOWER5MIN",
+              "FCAS_LOWER6SEC",
+              "FCAS_RAISE5MIN",
+              "FCAS_RAISE6SEC",
+              "FCAS_LOWER60SEC",
+              "FCAS_RAISE60SEC",
+              "GEN_wind",
+              "hour_sin",
+              "hour_cos",
+              "day_sin",
+              "day_cos",
+              "is_peak",
+              "RRP_normalized",
+              "DEMAND_normalized",
+              "FCAS_LOWERREG_normalized",
+              "FCAS_RAISEREG_normalized",
+              "FCAS_LOWER5MIN_normalized",
+              "FCAS_LOWER6SEC_normalized",
+              "FCAS_RAISE5MIN_normalized",
+              "FCAS_RAISE6SEC_normalized",
+              "FCAS_LOWER60SEC_normalized",
+              "FCAS_RAISE60SEC_normalized",
+              "GEN_wind_pct"
+            ],
+            "min_settlementdate": "2021-01-01 00:05:00",
+            "max_settlementdate": "2023-04-01 00:00:00",
+            "expected_start": "2021-01-01",
+            "expected_end": "2023-04-01"
+          },
+          "SA1": {
+            "path": "data/aemo/processed_SA1_2022-04-01_2023-12-01_0.0833h.parquet",
+            "sha256": "cb0750e6af1ebe5879accddcfe51bc0ffc8db65919b2003026be9ec7489854f3",
+            "rows": 171984,
+            "columns": [
+              "SETTLEMENTDATE",
+              "RRP",
+              "TOTALDEMAND",
+              "REGIONID",
+              "FCAS_LOWERREG",
+              "FCAS_RAISEREG",
+              "FCAS_LOWER5MIN",
+              "FCAS_LOWER6SEC",
+              "FCAS_RAISE5MIN",
+              "FCAS_RAISE6SEC",
+              "FCAS_LOWER60SEC",
+              "FCAS_RAISE60SEC",
+              "GEN_wind",
+              "GEN_solar",
+              "hour_sin",
+              "hour_cos",
+              "day_sin",
+              "day_cos",
+              "is_peak",
+              "RRP_normalized",
+              "DEMAND_normalized",
+              "FCAS_LOWERREG_normalized",
+              "FCAS_RAISEREG_normalized",
+              "FCAS_LOWER5MIN_normalized",
+              "FCAS_LOWER6SEC_normalized",
+              "FCAS_RAISE5MIN_normalized",
+              "FCAS_RAISE6SEC_normalized",
+              "FCAS_LOWER60SEC_normalized",
+              "FCAS_RAISE60SEC_normalized",
+              "GEN_wind_pct",
+              "GEN_solar_pct"
+            ],
+            "min_settlementdate": "2022-04-01 00:05:00",
+            "max_settlementdate": "2023-12-01 00:00:00",
+            "expected_start": "2022-04-01",
+            "expected_end": "2023-12-01"
+          },
+          "VIC1": {
+            "path": "data/aemo/processed_VIC1_2021-04-01_2023-12-01_0.0833h.parquet",
+            "sha256": "4b4f2ef1ce87bbf89501b816a14e11adde02595553059bcf371e5b03482a7292",
+            "rows": 277103,
+            "columns": [
+              "SETTLEMENTDATE",
+              "RRP",
+              "TOTALDEMAND",
+              "REGIONID",
+              "FCAS_LOWERREG",
+              "FCAS_RAISEREG",
+              "FCAS_LOWER5MIN",
+              "FCAS_LOWER6SEC",
+              "FCAS_RAISE5MIN",
+              "FCAS_RAISE6SEC",
+              "FCAS_LOWER60SEC",
+              "FCAS_RAISE60SEC",
+              "GEN_wind",
+              "GEN_solar",
+              "hour_sin",
+              "hour_cos",
+              "day_sin",
+              "day_cos",
+              "is_peak",
+              "RRP_normalized",
+              "DEMAND_normalized",
+              "FCAS_LOWERREG_normalized",
+              "FCAS_RAISEREG_normalized",
+              "FCAS_LOWER5MIN_normalized",
+              "FCAS_LOWER6SEC_normalized",
+              "FCAS_RAISE5MIN_normalized",
+              "FCAS_RAISE6SEC_normalized",
+              "FCAS_LOWER60SEC_normalized",
+              "FCAS_RAISE60SEC_normalized",
+              "GEN_wind_pct",
+              "GEN_solar_pct"
+            ],
+            "min_settlementdate": "2021-04-01 00:05:00",
+            "max_settlementdate": "2023-12-01 00:00:00",
+            "expected_start": "2021-04-01",
+            "expected_end": "2023-12-01"
+          }
+        },
+        "split": {
+          "NSW1": {
+            "rows_total": 236160,
+            "train_rows": 188928,
+            "valid_rows": 47232,
+            "train_start": "2021-01-01 00:05:00",
+            "train_end": "2022-10-19 00:00:00",
+            "valid_start": "2022-10-19 00:05:00",
+            "valid_end": "2023-04-01 00:00:00"
+          },
+          "QLD1": {
+            "rows_total": 236160,
+            "train_rows": 188928,
+            "valid_rows": 47232,
+            "train_start": "2021-01-01 00:05:00",
+            "train_end": "2022-10-19 00:00:00",
+            "valid_start": "2022-10-19 00:05:00",
+            "valid_end": "2023-04-01 00:00:00"
+          },
+          "TAS1": {
+            "rows_total": 236160,
+            "train_rows": 188928,
+            "valid_rows": 47232,
+            "train_start": "2021-01-01 00:05:00",
+            "train_end": "2022-10-19 00:00:00",
+            "valid_start": "2022-10-19 00:05:00",
+            "valid_end": "2023-04-01 00:00:00"
+          },
+          "SA1": {
+            "rows_total": 171984,
+            "train_rows": 137587,
+            "valid_rows": 34397,
+            "train_start": "2022-04-01 00:05:00",
+            "train_end": "2023-08-03 13:35:00",
+            "valid_start": "2023-08-03 13:40:00",
+            "valid_end": "2023-12-01 00:00:00"
+          },
+          "VIC1": {
+            "rows_total": 277103,
+            "train_rows": 221682,
+            "valid_rows": 55421,
+            "train_start": "2021-04-01 00:05:00",
+            "train_end": "2023-05-10 17:30:00",
+            "valid_start": "2023-05-10 17:35:00",
+            "valid_end": "2023-12-01 00:00:00"
+          }
+        },
+        "validation_windows": [
+          {
+            "region": "NSW1",
+            "window_index": 0,
+            "offset": 4723,
+            "fraction": 0.1,
+            "start": "2022-11-04 09:40:00",
+            "end": "2022-11-10 09:35:00"
+          },
+          {
+            "region": "NSW1",
+            "window_index": 1,
+            "offset": 25978,
+            "fraction": 0.55,
+            "start": "2023-01-17 04:55:00",
+            "end": "2023-01-23 04:50:00"
+          },
+          {
+            "region": "QLD1",
+            "window_index": 0,
+            "offset": 4723,
+            "fraction": 0.1,
+            "start": "2022-11-04 09:40:00",
+            "end": "2022-11-10 09:35:00"
+          },
+          {
+            "region": "QLD1",
+            "window_index": 1,
+            "offset": 25978,
+            "fraction": 0.55,
+            "start": "2023-01-17 04:55:00",
+            "end": "2023-01-23 04:50:00"
+          },
+          {
+            "region": "TAS1",
+            "window_index": 0,
+            "offset": 4723,
+            "fraction": 0.1,
+            "start": "2022-11-04 09:40:00",
+            "end": "2022-11-10 09:35:00"
+          },
+          {
+            "region": "TAS1",
+            "window_index": 1,
+            "offset": 25978,
+            "fraction": 0.55,
+            "start": "2023-01-17 04:55:00",
+            "end": "2023-01-23 04:50:00"
+          },
+          {
+            "region": "SA1",
+            "window_index": 0,
+            "offset": 3440,
+            "fraction": 0.1,
+            "start": "2023-08-15 12:20:00",
+            "end": "2023-08-21 12:15:00"
+          },
+          {
+            "region": "SA1",
+            "window_index": 1,
+            "offset": 18918,
+            "fraction": 0.55,
+            "start": "2023-10-08 06:10:00",
+            "end": "2023-10-14 06:05:00"
+          },
+          {
+            "region": "VIC1",
+            "window_index": 0,
+            "offset": 5542,
+            "fraction": 0.1,
+            "start": "2023-05-29 23:25:00",
+            "end": "2023-06-04 23:20:00"
+          },
+          {
+            "region": "VIC1",
+            "window_index": 1,
+            "offset": 30482,
+            "fraction": 0.55,
+            "start": "2023-09-05 09:50:00",
+            "end": "2023-09-11 09:45:00"
+          }
+        ]
+      }
+    },
+    {
+      "path": "configs/aemo_autoresearch_evaluator.post_arxiv_b_standard_year__tuned_seed3.json",
+      "exists": true,
+      "sha256": "76dd2d6f7aaaded893df32836c183ca81e1bc06e56250bac56b5c1fb352f2eef",
+      "size_bytes": 6031,
+      "mtime_utc": "2026-12-16T14:29:19+00:00",
+      "content": {
+        "track": "aemo",
+        "target_return": 0.0,
+        "bootstrap_iterations": 500,
+        "bootstrap_seed": 42,
+        "reference_policy": "ppo_reference",
+        "reference_cache_dir": "eval_output/post_arxiv_b_20261216/reference_cache/standard_year__tuned_seed3",
+        "condition_thresholds": {
+          "negative_price_threshold": 0.0,
+          "price_spike_threshold": 150.0,
+          "low_soc_ratio": 0.2,
+          "high_soc_ratio": 0.8
+        },
+        "heldout": {
+          "cache_dir": "/mnt/rescue-hdd/energydecision/eval_output/post_arxiv_b_20261216/data_cache_standard_overlay",
+          "step_duration": 0.083333,
+          "episode_hours": 144.0,
+          "action_mode": "full_fcas",
+          "degradation_mode": "real_world",
+          "degradation_chemistry": "LFP",
+          "degradation_temperature": 30.0,
+          "episodes_per_variant": 1,
+          "random_episode_start": false,
+          "fit_global_stats": false,
+          "parallel_workers": 8,
+          "parallelize_candidate_dt": false,
+          "battery_variants": [
+            {
+              "name": "medium_1c",
+              "capacity_mwh": 10.0,
+              "max_power_mw": 10.0,
+              "init_soc_ratio": 0.5
+            }
+          ],
+          "scenarios": [
+            {
+              "label": "nsw1_jan_2024",
+              "region": "NSW1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "nsw1_mar_2024",
+              "region": "NSW1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "nsw1_may_2024",
+              "region": "NSW1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "nsw1_jul_2024",
+              "region": "NSW1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "nsw1_sep_2024",
+              "region": "NSW1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "nsw1_nov_2024",
+              "region": "NSW1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "qld1_jan_2024",
+              "region": "QLD1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "qld1_mar_2024",
+              "region": "QLD1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "qld1_may_2024",
+              "region": "QLD1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "qld1_jul_2024",
+              "region": "QLD1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "qld1_sep_2024",
+              "region": "QLD1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "qld1_nov_2024",
+              "region": "QLD1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "sa1_jan_2024",
+              "region": "SA1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "sa1_mar_2024",
+              "region": "SA1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "sa1_may_2024",
+              "region": "SA1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "sa1_jul_2024",
+              "region": "SA1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "sa1_sep_2024",
+              "region": "SA1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "sa1_nov_2024",
+              "region": "SA1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "vic1_jan_2024",
+              "region": "VIC1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "vic1_mar_2024",
+              "region": "VIC1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "vic1_may_2024",
+              "region": "VIC1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "vic1_jul_2024",
+              "region": "VIC1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "vic1_sep_2024",
+              "region": "VIC1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "vic1_nov_2024",
+              "region": "VIC1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "tas1_jan_2024",
+              "region": "TAS1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "tas1_mar_2024",
+              "region": "TAS1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "tas1_may_2024",
+              "region": "TAS1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "tas1_jul_2024",
+              "region": "TAS1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "tas1_sep_2024",
+              "region": "TAS1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "tas1_nov_2024",
+              "region": "TAS1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "name": "ppo_reference",
+            "kind": "sb3",
+            "algorithm": "PPO",
+            "model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed3_4003k.zip",
+            "deterministic": true,
+            "device": "auto"
+          }
+        ],
+        "_provenance": {
+          "derived_from": "configs/aemo_autoresearch_evaluator.sdp_teacher_standard_year.json",
+          "ppo_model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed3_4003k.zip",
+          "generated_by": "scripts/ppo_retrain_run_evaluations.py"
+        }
+      }
+    },
+    {
+      "path": "configs/aemo_autoresearch_evaluator.post_arxiv_b_standard_year__tuned_seed4.json",
+      "exists": true,
+      "sha256": "546ee21d1ed1dfe2b84a60cd9e1acc0c1e2ddd38878ec549957d271b727f44f6",
+      "size_bytes": 6031,
+      "mtime_utc": "2026-12-16T14:30:06+00:00",
+      "content": {
+        "track": "aemo",
+        "target_return": 0.0,
+        "bootstrap_iterations": 500,
+        "bootstrap_seed": 42,
+        "reference_policy": "ppo_reference",
+        "reference_cache_dir": "eval_output/post_arxiv_b_20261216/reference_cache/standard_year__tuned_seed4",
+        "condition_thresholds": {
+          "negative_price_threshold": 0.0,
+          "price_spike_threshold": 150.0,
+          "low_soc_ratio": 0.2,
+          "high_soc_ratio": 0.8
+        },
+        "heldout": {
+          "cache_dir": "/mnt/rescue-hdd/energydecision/eval_output/post_arxiv_b_20261216/data_cache_standard_overlay",
+          "step_duration": 0.083333,
+          "episode_hours": 144.0,
+          "action_mode": "full_fcas",
+          "degradation_mode": "real_world",
+          "degradation_chemistry": "LFP",
+          "degradation_temperature": 30.0,
+          "episodes_per_variant": 1,
+          "random_episode_start": false,
+          "fit_global_stats": false,
+          "parallel_workers": 8,
+          "parallelize_candidate_dt": false,
+          "battery_variants": [
+            {
+              "name": "medium_1c",
+              "capacity_mwh": 10.0,
+              "max_power_mw": 10.0,
+              "init_soc_ratio": 0.5
+            }
+          ],
+          "scenarios": [
+            {
+              "label": "nsw1_jan_2024",
+              "region": "NSW1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "nsw1_mar_2024",
+              "region": "NSW1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "nsw1_may_2024",
+              "region": "NSW1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "nsw1_jul_2024",
+              "region": "NSW1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "nsw1_sep_2024",
+              "region": "NSW1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "nsw1_nov_2024",
+              "region": "NSW1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "qld1_jan_2024",
+              "region": "QLD1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "qld1_mar_2024",
+              "region": "QLD1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "qld1_may_2024",
+              "region": "QLD1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "qld1_jul_2024",
+              "region": "QLD1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "qld1_sep_2024",
+              "region": "QLD1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "qld1_nov_2024",
+              "region": "QLD1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "sa1_jan_2024",
+              "region": "SA1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "sa1_mar_2024",
+              "region": "SA1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "sa1_may_2024",
+              "region": "SA1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "sa1_jul_2024",
+              "region": "SA1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "sa1_sep_2024",
+              "region": "SA1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "sa1_nov_2024",
+              "region": "SA1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "vic1_jan_2024",
+              "region": "VIC1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "vic1_mar_2024",
+              "region": "VIC1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "vic1_may_2024",
+              "region": "VIC1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "vic1_jul_2024",
+              "region": "VIC1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "vic1_sep_2024",
+              "region": "VIC1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "vic1_nov_2024",
+              "region": "VIC1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "tas1_jan_2024",
+              "region": "TAS1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "tas1_mar_2024",
+              "region": "TAS1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "tas1_may_2024",
+              "region": "TAS1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "tas1_jul_2024",
+              "region": "TAS1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "tas1_sep_2024",
+              "region": "TAS1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "tas1_nov_2024",
+              "region": "TAS1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "name": "ppo_reference",
+            "kind": "sb3",
+            "algorithm": "PPO",
+            "model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed4_4003k.zip",
+            "deterministic": true,
+            "device": "auto"
+          }
+        ],
+        "_provenance": {
+          "derived_from": "configs/aemo_autoresearch_evaluator.sdp_teacher_standard_year.json",
+          "ppo_model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed4_4003k.zip",
+          "generated_by": "scripts/ppo_retrain_run_evaluations.py"
+        }
+      }
+    },
+    {
+      "path": "configs/aemo_autoresearch_evaluator.post_arxiv_b_dispatch_year__tuned_seed3.json",
+      "exists": true,
+      "sha256": "af9dfca83c4a5dab169b40389b76b78b88a9393dda08734c38866553b1982334",
+      "size_bytes": 3648,
+      "mtime_utc": "2026-12-16T14:39:23+00:00",
+      "content": {
+        "track": "aemo",
+        "target_return": 0.0,
+        "bootstrap_iterations": 500,
+        "bootstrap_seed": 42,
+        "reference_policy": "ppo_reference",
+        "reference_cache_dir": "eval_output/post_arxiv_b_20261216/reference_cache/dispatch_year__tuned_seed3",
+        "comparison": {
+          "use_dispatch_asset_sizing": true,
+          "dispatch_reference_policy_name": "dispatch_dalrymple_north"
+        },
+        "condition_thresholds": {
+          "negative_price_threshold": 0.0,
+          "price_spike_threshold": 150.0,
+          "low_soc_ratio": 0.2,
+          "high_soc_ratio": 0.8
+        },
+        "heldout": {
+          "cache_dir": "/mnt/rescue-hdd/energydecision/data/aemo_eval_mirror_20261125",
+          "step_duration": 0.083333,
+          "episode_hours": 144.0,
+          "action_mode": "full_fcas",
+          "degradation_mode": "real_world",
+          "degradation_chemistry": "LFP",
+          "degradation_temperature": 30.0,
+          "episodes_per_variant": 1,
+          "random_episode_start": false,
+          "fit_global_stats": false,
+          "parallel_workers": 8,
+          "parallelize_candidate_dt": false,
+          "battery_variants": [
+            {
+              "name": "dispatch_asset_template",
+              "capacity_mwh": 10.0,
+              "max_power_mw": 5.0,
+              "init_soc_ratio": 0.5
+            }
+          ],
+          "scenarios": [
+            {
+              "label": "sa1_jan_2024",
+              "region": "SA1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "sa1_feb_2024",
+              "region": "SA1",
+              "start_date": "2024-02-01",
+              "end_date": "2024-02-14"
+            },
+            {
+              "label": "sa1_mar_2024",
+              "region": "SA1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "sa1_apr_2024",
+              "region": "SA1",
+              "start_date": "2024-04-01",
+              "end_date": "2024-04-14"
+            },
+            {
+              "label": "sa1_may_2024",
+              "region": "SA1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "sa1_jun_2024",
+              "region": "SA1",
+              "start_date": "2024-06-01",
+              "end_date": "2024-06-14"
+            },
+            {
+              "label": "sa1_jul_2024",
+              "region": "SA1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "sa1_aug_2024",
+              "region": "SA1",
+              "start_date": "2024-08-01",
+              "end_date": "2024-08-14"
+            },
+            {
+              "label": "sa1_sep_2024",
+              "region": "SA1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "sa1_oct_2024",
+              "region": "SA1",
+              "start_date": "2024-10-01",
+              "end_date": "2024-10-14"
+            },
+            {
+              "label": "sa1_nov_2024",
+              "region": "SA1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "sa1_dec_2024",
+              "region": "SA1",
+              "start_date": "2024-12-01",
+              "end_date": "2024-12-14"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "name": "ppo_reference",
+            "kind": "sb3",
+            "algorithm": "PPO",
+            "model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed3_4003k.zip",
+            "deterministic": true,
+            "device": "auto"
+          },
+          {
+            "name": "dispatch_dalrymple_north",
+            "kind": "dispatch",
+            "station_name": "dalrymple_north",
+            "dispatch_index": 0
+          }
+        ],
+        "_provenance": {
+          "derived_from": "configs/aemo_autoresearch_evaluator.sdp_teacher_dispatch_year.json",
+          "ppo_model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed3_4003k.zip",
+          "generated_by": "scripts/ppo_retrain_run_evaluations.py"
+        }
+      }
+    },
+    {
+      "path": "configs/aemo_autoresearch_evaluator.post_arxiv_b_dispatch_year__tuned_seed4.json",
+      "exists": true,
+      "sha256": "98c736c4807dfd5e081b2132694e3ab93e7c61926946161846d9f1b4e6e28617",
+      "size_bytes": 3648,
+      "mtime_utc": "2026-12-16T14:51:23+00:00",
+      "content": {
+        "track": "aemo",
+        "target_return": 0.0,
+        "bootstrap_iterations": 500,
+        "bootstrap_seed": 42,
+        "reference_policy": "ppo_reference",
+        "reference_cache_dir": "eval_output/post_arxiv_b_20261216/reference_cache/dispatch_year__tuned_seed4",
+        "comparison": {
+          "use_dispatch_asset_sizing": true,
+          "dispatch_reference_policy_name": "dispatch_dalrymple_north"
+        },
+        "condition_thresholds": {
+          "negative_price_threshold": 0.0,
+          "price_spike_threshold": 150.0,
+          "low_soc_ratio": 0.2,
+          "high_soc_ratio": 0.8
+        },
+        "heldout": {
+          "cache_dir": "/mnt/rescue-hdd/energydecision/data/aemo_eval_mirror_20261125",
+          "step_duration": 0.083333,
+          "episode_hours": 144.0,
+          "action_mode": "full_fcas",
+          "degradation_mode": "real_world",
+          "degradation_chemistry": "LFP",
+          "degradation_temperature": 30.0,
+          "episodes_per_variant": 1,
+          "random_episode_start": false,
+          "fit_global_stats": false,
+          "parallel_workers": 8,
+          "parallelize_candidate_dt": false,
+          "battery_variants": [
+            {
+              "name": "dispatch_asset_template",
+              "capacity_mwh": 10.0,
+              "max_power_mw": 5.0,
+              "init_soc_ratio": 0.5
+            }
+          ],
+          "scenarios": [
+            {
+              "label": "sa1_jan_2024",
+              "region": "SA1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "sa1_feb_2024",
+              "region": "SA1",
+              "start_date": "2024-02-01",
+              "end_date": "2024-02-14"
+            },
+            {
+              "label": "sa1_mar_2024",
+              "region": "SA1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "sa1_apr_2024",
+              "region": "SA1",
+              "start_date": "2024-04-01",
+              "end_date": "2024-04-14"
+            },
+            {
+              "label": "sa1_may_2024",
+              "region": "SA1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "sa1_jun_2024",
+              "region": "SA1",
+              "start_date": "2024-06-01",
+              "end_date": "2024-06-14"
+            },
+            {
+              "label": "sa1_jul_2024",
+              "region": "SA1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "sa1_aug_2024",
+              "region": "SA1",
+              "start_date": "2024-08-01",
+              "end_date": "2024-08-14"
+            },
+            {
+              "label": "sa1_sep_2024",
+              "region": "SA1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "sa1_oct_2024",
+              "region": "SA1",
+              "start_date": "2024-10-01",
+              "end_date": "2024-10-14"
+            },
+            {
+              "label": "sa1_nov_2024",
+              "region": "SA1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "sa1_dec_2024",
+              "region": "SA1",
+              "start_date": "2024-12-01",
+              "end_date": "2024-12-14"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "name": "ppo_reference",
+            "kind": "sb3",
+            "algorithm": "PPO",
+            "model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed4_4003k.zip",
+            "deterministic": true,
+            "device": "auto"
+          },
+          {
+            "name": "dispatch_dalrymple_north",
+            "kind": "dispatch",
+            "station_name": "dalrymple_north",
+            "dispatch_index": 0
+          }
+        ],
+        "_provenance": {
+          "derived_from": "configs/aemo_autoresearch_evaluator.sdp_teacher_dispatch_year.json",
+          "ppo_model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed4_4003k.zip",
+          "generated_by": "scripts/ppo_retrain_run_evaluations.py"
+        }
+      }
+    },
+    {
+      "path": "configs/aemo_autoresearch_evaluator.post_arxiv_b_expanded_full__tuned_seed3.json",
+      "exists": true,
+      "sha256": "dfc5781f034acf8e16493b91cb722700fb19fce8c790feb0d1b72d6598871165",
+      "size_bytes": 6027,
+      "mtime_utc": "2026-12-16T14:30:51+00:00",
+      "content": {
+        "track": "aemo",
+        "target_return": 0.0,
+        "bootstrap_iterations": 1000,
+        "bootstrap_seed": 42,
+        "reference_policy": "ppo_reference",
+        "reference_cache_dir": "eval_output/post_arxiv_b_20261216/reference_cache/expanded_full__tuned_seed3",
+        "condition_thresholds": {
+          "negative_price_threshold": 0.0,
+          "price_spike_threshold": 150.0,
+          "low_soc_ratio": 0.2,
+          "high_soc_ratio": 0.8
+        },
+        "heldout": {
+          "cache_dir": "/mnt/rescue-hdd/energydecision/eval_output/post_arxiv_b_20261216/data_cache_standard_overlay",
+          "step_duration": 0.083333,
+          "episode_hours": 288.0,
+          "action_mode": "full_fcas",
+          "degradation_mode": "real_world",
+          "degradation_chemistry": "LFP",
+          "degradation_temperature": 30.0,
+          "episodes_per_variant": 5,
+          "random_episode_start": true,
+          "fit_global_stats": false,
+          "parallel_workers": 8,
+          "parallelize_candidate_dt": false,
+          "battery_variants": [
+            {
+              "name": "medium",
+              "capacity_mwh": 10.0,
+              "max_power_mw": 5.0,
+              "init_soc_ratio": 0.5
+            }
+          ],
+          "scenarios": [
+            {
+              "label": "nsw1_jan_2024",
+              "region": "NSW1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "nsw1_mar_2024",
+              "region": "NSW1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "nsw1_may_2024",
+              "region": "NSW1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "nsw1_jul_2024",
+              "region": "NSW1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "nsw1_sep_2024",
+              "region": "NSW1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "nsw1_nov_2024",
+              "region": "NSW1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "qld1_jan_2024",
+              "region": "QLD1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "qld1_mar_2024",
+              "region": "QLD1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "qld1_may_2024",
+              "region": "QLD1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "qld1_jul_2024",
+              "region": "QLD1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "qld1_sep_2024",
+              "region": "QLD1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "qld1_nov_2024",
+              "region": "QLD1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "sa1_jan_2024",
+              "region": "SA1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "sa1_mar_2024",
+              "region": "SA1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "sa1_may_2024",
+              "region": "SA1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "sa1_jul_2024",
+              "region": "SA1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "sa1_sep_2024",
+              "region": "SA1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "sa1_nov_2024",
+              "region": "SA1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "vic1_jan_2024",
+              "region": "VIC1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "vic1_mar_2024",
+              "region": "VIC1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "vic1_may_2024",
+              "region": "VIC1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "vic1_jul_2024",
+              "region": "VIC1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "vic1_sep_2024",
+              "region": "VIC1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "vic1_nov_2024",
+              "region": "VIC1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "tas1_jan_2024",
+              "region": "TAS1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "tas1_mar_2024",
+              "region": "TAS1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "tas1_may_2024",
+              "region": "TAS1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "tas1_jul_2024",
+              "region": "TAS1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "tas1_sep_2024",
+              "region": "TAS1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "tas1_nov_2024",
+              "region": "TAS1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "name": "ppo_reference",
+            "kind": "sb3",
+            "algorithm": "PPO",
+            "model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed3_4003k.zip",
+            "deterministic": true,
+            "device": "auto"
+          }
+        ],
+        "_provenance": {
+          "derived_from": "configs/aemo_autoresearch_evaluator.sdp_teacher_expanded_full.json",
+          "ppo_model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed3_4003k.zip",
+          "generated_by": "scripts/ppo_retrain_run_evaluations.py"
+        }
+      }
+    },
+    {
+      "path": "configs/aemo_autoresearch_evaluator.post_arxiv_b_expanded_full__tuned_seed4.json",
+      "exists": true,
+      "sha256": "257138a7ee811b9e99809cbd9e22476909807b393c99b18eb6b7748b1222625a",
+      "size_bytes": 6027,
+      "mtime_utc": "2026-12-16T14:34:30+00:00",
+      "content": {
+        "track": "aemo",
+        "target_return": 0.0,
+        "bootstrap_iterations": 1000,
+        "bootstrap_seed": 42,
+        "reference_policy": "ppo_reference",
+        "reference_cache_dir": "eval_output/post_arxiv_b_20261216/reference_cache/expanded_full__tuned_seed4",
+        "condition_thresholds": {
+          "negative_price_threshold": 0.0,
+          "price_spike_threshold": 150.0,
+          "low_soc_ratio": 0.2,
+          "high_soc_ratio": 0.8
+        },
+        "heldout": {
+          "cache_dir": "/mnt/rescue-hdd/energydecision/eval_output/post_arxiv_b_20261216/data_cache_standard_overlay",
+          "step_duration": 0.083333,
+          "episode_hours": 288.0,
+          "action_mode": "full_fcas",
+          "degradation_mode": "real_world",
+          "degradation_chemistry": "LFP",
+          "degradation_temperature": 30.0,
+          "episodes_per_variant": 5,
+          "random_episode_start": true,
+          "fit_global_stats": false,
+          "parallel_workers": 8,
+          "parallelize_candidate_dt": false,
+          "battery_variants": [
+            {
+              "name": "medium",
+              "capacity_mwh": 10.0,
+              "max_power_mw": 5.0,
+              "init_soc_ratio": 0.5
+            }
+          ],
+          "scenarios": [
+            {
+              "label": "nsw1_jan_2024",
+              "region": "NSW1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "nsw1_mar_2024",
+              "region": "NSW1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "nsw1_may_2024",
+              "region": "NSW1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "nsw1_jul_2024",
+              "region": "NSW1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "nsw1_sep_2024",
+              "region": "NSW1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "nsw1_nov_2024",
+              "region": "NSW1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "qld1_jan_2024",
+              "region": "QLD1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "qld1_mar_2024",
+              "region": "QLD1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "qld1_may_2024",
+              "region": "QLD1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "qld1_jul_2024",
+              "region": "QLD1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "qld1_sep_2024",
+              "region": "QLD1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "qld1_nov_2024",
+              "region": "QLD1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "sa1_jan_2024",
+              "region": "SA1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "sa1_mar_2024",
+              "region": "SA1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "sa1_may_2024",
+              "region": "SA1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "sa1_jul_2024",
+              "region": "SA1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "sa1_sep_2024",
+              "region": "SA1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "sa1_nov_2024",
+              "region": "SA1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "vic1_jan_2024",
+              "region": "VIC1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "vic1_mar_2024",
+              "region": "VIC1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "vic1_may_2024",
+              "region": "VIC1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "vic1_jul_2024",
+              "region": "VIC1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "vic1_sep_2024",
+              "region": "VIC1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "vic1_nov_2024",
+              "region": "VIC1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            },
+            {
+              "label": "tas1_jan_2024",
+              "region": "TAS1",
+              "start_date": "2024-01-01",
+              "end_date": "2024-01-14"
+            },
+            {
+              "label": "tas1_mar_2024",
+              "region": "TAS1",
+              "start_date": "2024-03-01",
+              "end_date": "2024-03-14"
+            },
+            {
+              "label": "tas1_may_2024",
+              "region": "TAS1",
+              "start_date": "2024-05-01",
+              "end_date": "2024-05-14"
+            },
+            {
+              "label": "tas1_jul_2024",
+              "region": "TAS1",
+              "start_date": "2024-07-01",
+              "end_date": "2024-07-14"
+            },
+            {
+              "label": "tas1_sep_2024",
+              "region": "TAS1",
+              "start_date": "2024-09-01",
+              "end_date": "2024-09-14"
+            },
+            {
+              "label": "tas1_nov_2024",
+              "region": "TAS1",
+              "start_date": "2024-11-01",
+              "end_date": "2024-11-14"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "name": "ppo_reference",
+            "kind": "sb3",
+            "algorithm": "PPO",
+            "model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed4_4003k.zip",
+            "deterministic": true,
+            "device": "auto"
+          }
+        ],
+        "_provenance": {
+          "derived_from": "configs/aemo_autoresearch_evaluator.sdp_teacher_expanded_full.json",
+          "ppo_model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed4_4003k.zip",
+          "generated_by": "scripts/ppo_retrain_run_evaluations.py"
+        }
+      }
+    },
+    {
+      "path": "configs/aemo_autoresearch_evaluator.post_arxiv_b_fresh_2025__tuned_seed3.json",
+      "exists": true,
+      "sha256": "ab1dfe05317d46390590aec09598907d53bc15753cfb1937627e265a9c4589e1",
+      "size_bytes": 2519,
+      "mtime_utc": "2026-12-16T14:37:55+00:00",
+      "content": {
+        "track": "aemo",
+        "target_return": 0.0,
+        "bootstrap_iterations": 1000,
+        "bootstrap_seed": 42,
+        "reference_policy": "ppo_reference",
+        "reference_cache_dir": "eval_output/post_arxiv_b_20261216/reference_cache/fresh_2025__tuned_seed3",
+        "condition_thresholds": {
+          "negative_price_threshold": 0.0,
+          "price_spike_threshold": 150.0,
+          "low_soc_ratio": 0.2,
+          "high_soc_ratio": 0.8
+        },
+        "heldout": {
+          "cache_dir": "/mnt/rescue-hdd/energydecision/eval_output/post_arxiv_b_20261216/data_cache_standard_overlay",
+          "step_duration": 0.083333,
+          "episode_hours": 288.0,
+          "action_mode": "full_fcas",
+          "degradation_mode": "real_world",
+          "degradation_chemistry": "LFP",
+          "degradation_temperature": 30.0,
+          "episodes_per_variant": 5,
+          "random_episode_start": true,
+          "fit_global_stats": false,
+          "parallel_workers": 8,
+          "parallelize_candidate_dt": false,
+          "battery_variants": [
+            {
+              "name": "medium",
+              "capacity_mwh": 10.0,
+              "max_power_mw": 5.0,
+              "init_soc_ratio": 0.5
+            }
+          ],
+          "scenarios": [
+            {
+              "label": "nsw1_01_2025",
+              "region": "NSW1",
+              "start_date": "2025-01-01",
+              "end_date": "2025-01-14"
+            },
+            {
+              "label": "nsw1_02_2025",
+              "region": "NSW1",
+              "start_date": "2025-02-01",
+              "end_date": "2025-02-14"
+            },
+            {
+              "label": "sa1_01_2025",
+              "region": "SA1",
+              "start_date": "2025-01-01",
+              "end_date": "2025-01-14"
+            },
+            {
+              "label": "sa1_02_2025",
+              "region": "SA1",
+              "start_date": "2025-02-01",
+              "end_date": "2025-02-14"
+            },
+            {
+              "label": "qld1_01_2025",
+              "region": "QLD1",
+              "start_date": "2025-01-01",
+              "end_date": "2025-01-14"
+            },
+            {
+              "label": "qld1_02_2025",
+              "region": "QLD1",
+              "start_date": "2025-02-01",
+              "end_date": "2025-02-14"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "name": "ppo_reference",
+            "kind": "sb3",
+            "algorithm": "PPO",
+            "model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed3_4003k.zip",
+            "deterministic": true,
+            "device": "auto"
+          }
+        ],
+        "_provenance": {
+          "derived_from": "configs/aemo_autoresearch_evaluator.sdp_teacher_2025_fresh.json",
+          "ppo_model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed3_4003k.zip",
+          "generated_by": "scripts/ppo_retrain_run_evaluations.py"
+        }
+      }
+    },
+    {
+      "path": "configs/aemo_autoresearch_evaluator.post_arxiv_b_fresh_2025__tuned_seed4.json",
+      "exists": true,
+      "sha256": "dc6b014169a724d1cdb50e7db8efdd0e7f9c3f0c9c636634dd7a4aa0b0fd2ae4",
+      "size_bytes": 2519,
+      "mtime_utc": "2026-12-16T14:38:40+00:00",
+      "content": {
+        "track": "aemo",
+        "target_return": 0.0,
+        "bootstrap_iterations": 1000,
+        "bootstrap_seed": 42,
+        "reference_policy": "ppo_reference",
+        "reference_cache_dir": "eval_output/post_arxiv_b_20261216/reference_cache/fresh_2025__tuned_seed4",
+        "condition_thresholds": {
+          "negative_price_threshold": 0.0,
+          "price_spike_threshold": 150.0,
+          "low_soc_ratio": 0.2,
+          "high_soc_ratio": 0.8
+        },
+        "heldout": {
+          "cache_dir": "/mnt/rescue-hdd/energydecision/eval_output/post_arxiv_b_20261216/data_cache_standard_overlay",
+          "step_duration": 0.083333,
+          "episode_hours": 288.0,
+          "action_mode": "full_fcas",
+          "degradation_mode": "real_world",
+          "degradation_chemistry": "LFP",
+          "degradation_temperature": 30.0,
+          "episodes_per_variant": 5,
+          "random_episode_start": true,
+          "fit_global_stats": false,
+          "parallel_workers": 8,
+          "parallelize_candidate_dt": false,
+          "battery_variants": [
+            {
+              "name": "medium",
+              "capacity_mwh": 10.0,
+              "max_power_mw": 5.0,
+              "init_soc_ratio": 0.5
+            }
+          ],
+          "scenarios": [
+            {
+              "label": "nsw1_01_2025",
+              "region": "NSW1",
+              "start_date": "2025-01-01",
+              "end_date": "2025-01-14"
+            },
+            {
+              "label": "nsw1_02_2025",
+              "region": "NSW1",
+              "start_date": "2025-02-01",
+              "end_date": "2025-02-14"
+            },
+            {
+              "label": "sa1_01_2025",
+              "region": "SA1",
+              "start_date": "2025-01-01",
+              "end_date": "2025-01-14"
+            },
+            {
+              "label": "sa1_02_2025",
+              "region": "SA1",
+              "start_date": "2025-02-01",
+              "end_date": "2025-02-14"
+            },
+            {
+              "label": "qld1_01_2025",
+              "region": "QLD1",
+              "start_date": "2025-01-01",
+              "end_date": "2025-01-14"
+            },
+            {
+              "label": "qld1_02_2025",
+              "region": "QLD1",
+              "start_date": "2025-02-01",
+              "end_date": "2025-02-14"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "name": "ppo_reference",
+            "kind": "sb3",
+            "algorithm": "PPO",
+            "model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed4_4003k.zip",
+            "deterministic": true,
+            "device": "auto"
+          }
+        ],
+        "_provenance": {
+          "derived_from": "configs/aemo_autoresearch_evaluator.sdp_teacher_2025_fresh.json",
+          "ppo_model_path": "/mnt/rescue-hdd/energydecision/models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed4_4003k.zip",
+          "generated_by": "scripts/ppo_retrain_run_evaluations.py"
+        }
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "path": "paper/audit/artifacts/ppo_retrain_seed_aggregate_20261125.json",
+      "exists": true,
+      "sha256": "e8dea2a31eb30a8561de00d2a48a9762a8505f491f2c80a9add2018eed5fcca2",
+      "size_bytes": 3787,
+      "mtime_utc": "2026-11-25T07:44:54+00:00"
+    },
+    {
+      "path": "paper/audit/artifacts/ppo_retrain_stats_20261125.json",
+      "exists": true,
+      "sha256": "9758f17bbe586b03aa5d23fed93137fcf7de0e4c53a7c1a5c0e7b8a7a0955290",
+      "size_bytes": 127641,
+      "mtime_utc": "2026-11-24T22:37:08+00:00"
+    },
+    {
+      "path": "paper/audit/artifacts/ppo_retrain_impact_seeds_20261125.json",
+      "exists": true,
+      "sha256": "2da62b87be165fba1750d993be9171dda8e5e1aac130bebc1df2bcbbae31a30a",
+      "size_bytes": 7357,
+      "mtime_utc": "2026-11-24T22:54:20+00:00"
+    },
+    {
+      "path": "paper/audit/artifacts/ppo_retrain_20261125.json",
+      "exists": true,
+      "sha256": "c73b123e90403abe2d6935e0788bc0878697af2d094db1c96d401f693630f64c",
+      "size_bytes": 79147,
+      "mtime_utc": "2026-11-25T06:30:55+00:00"
+    },
+    {
+      "path": "models/aemo_sb3/ppo_retrain_20261125/data_split_manifest.json",
+      "exists": true,
+      "sha256": "bdfaf14e096b8832e6e82dd18f557a9203dbd73cf532b15f1465ca56c8408f73",
+      "size_bytes": 12391,
+      "mtime_utc": "2026-11-24T18:00:42+00:00"
+    },
+    {
+      "path": "models/aemo/dt/aemo_dt_sdp_jtsoc_v2cal.pt",
+      "exists": true,
+      "sha256": "73fe14bd111b1620b4784c7f05919c499261cbda0365ede8a815f7672981e09f",
+      "size_bytes": 303502589,
+      "mtime_utc": "2026-09-14T13:45:44+00:00"
+    },
+    {
+      "path": "models/aemo_sb3/ppo_retrain_20261125/tuned_seed0_4003k.zip",
+      "exists": true,
+      "sha256": "bf0d9cb284a50d562afa2f79736ec29b6a343c50ea2aedaa0ae1dda4c93094bf",
+      "size_bytes": 3141220,
+      "mtime_utc": "2026-11-24T19:34:02+00:00"
+    },
+    {
+      "path": "models/aemo_sb3/ppo_retrain_20261125/tuned_seed1_4003k.zip",
+      "exists": true,
+      "sha256": "a76f0150a61c65f1ab82c61092ecf25cbe0ab7cac407a6d91e24391ff2f043fa",
+      "size_bytes": 3141220,
+      "mtime_utc": "2026-11-24T19:30:29+00:00"
+    },
+    {
+      "path": "models/aemo_sb3/ppo_retrain_20261125/tuned_seed2_4003k.zip",
+      "exists": true,
+      "sha256": "24565c9abd40242775e1c8be0a1eabce5bbf8809adcd134e4ca0ef4f846e45cb",
+      "size_bytes": 3141220,
+      "mtime_utc": "2026-11-24T19:33:16+00:00"
+    },
+    {
+      "path": "models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed0_4003k.zip",
+      "exists": true,
+      "sha256": "bf0d9cb284a50d562afa2f79736ec29b6a343c50ea2aedaa0ae1dda4c93094bf",
+      "size_bytes": 3141220,
+      "mtime_utc": "2026-11-24T19:34:02+00:00"
+    },
+    {
+      "path": "models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed1_4003k.zip",
+      "exists": true,
+      "sha256": "a76f0150a61c65f1ab82c61092ecf25cbe0ab7cac407a6d91e24391ff2f043fa",
+      "size_bytes": 3141220,
+      "mtime_utc": "2026-11-24T19:30:29+00:00"
+    },
+    {
+      "path": "models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed2_4003k.zip",
+      "exists": true,
+      "sha256": "24565c9abd40242775e1c8be0a1eabce5bbf8809adcd134e4ca0ef4f846e45cb",
+      "size_bytes": 3141220,
+      "mtime_utc": "2026-11-24T19:33:16+00:00"
+    },
+    {
+      "path": "models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed3_4003k.zip",
+      "exists": true,
+      "sha256": "7bee63001d2ab4379411183f05f7368add6a777f724ebcf7dc1ea28d2cb90681",
+      "size_bytes": 3141220,
+      "mtime_utc": "2026-12-16T13:41:55+00:00"
+    },
+    {
+      "path": "models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed4_4003k.zip",
+      "exists": true,
+      "sha256": "c7209b71cc993cb11f9e6962b73baeb7e10b6669d9a817327bbfd1c216a65aed",
+      "size_bytes": 3141220,
+      "mtime_utc": "2026-12-16T14:28:13+00:00"
+    },
+    {
+      "path": "models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed3_meta.json",
+      "exists": true,
+      "sha256": "0b4f9c64b1dfe18e4955505229287cff42b48aee06432409f64e07611fb9c736",
+      "size_bytes": 8156,
+      "mtime_utc": "2026-12-16T13:42:14+00:00"
+    },
+    {
+      "path": "models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed4_meta.json",
+      "exists": true,
+      "sha256": "a11403426792deeed58d6cae9a5100c8d272e34013bb6f45f0ab0ba5cebe6c7d",
+      "size_bytes": 8156,
+      "mtime_utc": "2026-12-16T14:28:32+00:00"
+    },
+    {
+      "path": "eval_output/ppo_retrain_20261125/phase3_impact/results.json",
+      "exists": true,
+      "sha256": "c8977eeb6ab7d505e5e57a23fb26a99c94b75a3ddb48fa856accbbf7fbb77c4c",
+      "size_bytes": 9210,
+      "mtime_utc": "2026-11-24T21:27:02+00:00"
+    },
+    {
+      "path": "eval_output/ppo_retrain_20261125/phase3_impact/results_seed1_ppo_only.json",
+      "exists": true,
+      "sha256": "cc1193617fe253f4e07c122e18fcf448ebd07fe59245787e3627e7a91baac330",
+      "size_bytes": 4413,
+      "mtime_utc": "2026-11-24T21:33:28+00:00"
+    },
+    {
+      "path": "eval_output/ppo_retrain_20261125/phase3_impact/results_seed2_ppo_only.json",
+      "exists": true,
+      "sha256": "62a98296b2a5cca2c067cdb37f3ef47ee8efb8a1ec84e6d0fb0c87ec6cac4e0f",
+      "size_bytes": 4425,
+      "mtime_utc": "2026-11-24T21:33:29+00:00"
+    },
+    {
+      "path": "eval_output/post_arxiv_b_20261216/impact/results_tuned_seed3_ppo_only.json",
+      "exists": true,
+      "sha256": "cc4f3dfa8bfc70aa00d464f33d5c66b2aa802de749d54b6097dc1c1a62448bf2",
+      "size_bytes": 4424,
+      "mtime_utc": "2026-12-16T14:33:03+00:00"
+    },
+    {
+      "path": "eval_output/post_arxiv_b_20261216/impact/results_tuned_seed4_ppo_only.json",
+      "exists": true,
+      "sha256": "4c67c2c124db1e396c06c1cd49094c6963c47caa80be52adee0882a3d64bc35c",
+      "size_bytes": 4430,
+      "mtime_utc": "2026-12-16T14:33:41+00:00"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "paper/audit/artifacts/post_arxiv_b_20261216/README.md",
+      "kind": "file",
+      "exists": true,
+      "sha256": "5cab047ca16a2f22d615a972df0e9253f0efacc0d8f117aa694d11feb82ed384",
+      "size_bytes": 16981,
+      "mtime_utc": "2026-12-16T15:04:47+00:00"
+    },
+    {
+      "path": "paper/audit/artifacts/post_arxiv_b_20261216/pre_registration.md",
+      "kind": "file",
+      "exists": true,
+      "sha256": "03f94ada242f7dd821c9319cbc81ee52e029d22d8bf777846ee5e0410cd6a52c",
+      "size_bytes": 4550,
+      "mtime_utc": "2026-12-16T12:53:47+00:00"
+    },
+    {
+      "path": "paper/audit/artifacts/post_arxiv_b_20261216/results.json",
+      "kind": "file",
+      "exists": true,
+      "sha256": "21cebe264cee889c029a64cf8a25458178fd981a03576398a72bf0271b4d8203",
+      "size_bytes": 173755,
+      "mtime_utc": "2026-12-16T15:03:06+00:00"
+    },
+    {
+      "path": "paper/audit/artifacts/post_arxiv_b_20261216/run_commands.txt",
+      "kind": "file",
+      "exists": true,
+      "sha256": "3de8b40e04fe55f771e95724ef35a5e2aea8c54c58b8be8200bac2a27bf685a5",
+      "size_bytes": 5283,
+      "mtime_utc": "2026-12-16T14:29:51+00:00"
+    },
+    {
+      "path": "paper/audit/artifacts/post_arxiv_b_20261216/surface_seed_means.csv",
+      "kind": "file",
+      "exists": true,
+      "sha256": "11aa146d2104a773eb176f886780c581a9e478a4a085cba0006b7b0fec11c0ad",
+      "size_bytes": 2690,
+      "mtime_utc": "2026-12-16T15:03:06+00:00"
+    },
+    {
+      "path": "paper/audit/artifacts/post_arxiv_b_20261216/surface_cells.csv",
+      "kind": "file",
+      "exists": true,
+      "sha256": "f8393564a35a9d89b99eae35d5005b759c1b42cfebd30c14479a32b487a6a699",
+      "size_bytes": 15094,
+      "mtime_utc": "2026-12-16T15:03:06+00:00"
+    },
+    {
+      "path": "paper/audit/artifacts/post_arxiv_b_20261216/impact_seed_summary.csv",
+      "kind": "file",
+      "exists": true,
+      "sha256": "6be8d9c72e723923623c98015c954ab32abaf14f4950971bf748cc5a9dbcb1f1",
+      "size_bytes": 758,
+      "mtime_utc": "2026-12-16T15:03:06+00:00"
+    },
+    {
+      "path": "paper/audit/artifacts/post_arxiv_b_20261216/impact_cells.csv",
+      "kind": "file",
+      "exists": true,
+      "sha256": "65b4810dae312b1759f6817aaae6d8925b992d29b608013c024bd728dd872809",
+      "size_bytes": 1634,
+      "mtime_utc": "2026-12-16T15:03:06+00:00"
+    },
+    {
+      "path": "paper/audit/artifacts/post_arxiv_b_20261216/overlay_validation.json",
+      "kind": "file",
+      "exists": true,
+      "sha256": "7b764e4cdda759466a0e451e3cd45945f1eb25df0d9f1ef94bafab9dd90e0b25",
+      "size_bytes": 1073,
+      "mtime_utc": "2026-12-16T13:24:46+00:00"
+    },
+    {
+      "path": "paper/audit/artifacts/post_arxiv_b_20261216/standard_global_stats.json",
+      "kind": "file",
+      "exists": true,
+      "sha256": "8e3c7566a2264510b2ff20077d36bafeced546a20a9b6a423c5477d2fe8be147",
+      "size_bytes": 267,
+      "mtime_utc": "2026-12-16T13:15:15+00:00"
+    }
+  ],
+  "note": "Five-seed tuned PPO expansion (seeds 3/4 added to canonical seeds 0/1/2) with 3-seed sanity check, paired cell bootstrap, nine-cell impact test and REML hierarchical model; pre-registered before new outcomes; manuscript untouched.",
+  "extra": {
+    "protocol": "paper/audit/ppo_retrain_20261125.md",
+    "new_checkpoints": {
+      "tuned_seed3": "models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed3_4003k.zip",
+      "tuned_seed4": "models/aemo_sb3/ppo_retrain_b_20261216/tuned_seed4_4003k.zip"
+    },
+    "training_wall_seconds": {
+      "tuned_seed3": 2864.348288536072,
+      "tuned_seed4": 2773.2462813854218
+    },
+    "sanity_3seed_max_abs_diff": 0.0,
+    "primary_checkpoint_fixed": "tuned_seed0",
+    "branch": "post-arxiv-a-20261215"
+  }
+}
