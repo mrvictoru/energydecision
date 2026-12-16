@@ -1,19 +1,18 @@
 {
   "schema": "energydecision.artifact_provenance.v1",
-  "generated_at_utc": "2026-12-15T12:58:36+00:00",
+  "generated_at_utc": "2026-12-16T02:43:19+00:00",
   "status": "success",
   "git": {
-    "commit": "d63e2b2218e2b8736fe2b8cee27b7f0eedf2ac32",
+    "commit": "3368ddeeca2ca3462e7a0707945807ed18a96c3e",
     "branch": "post-arxiv-a-20261215",
     "dirty": true,
     "changed_tracked_files": [
-      "scripts/autoresearch_evaluator.py",
-      "scripts/phase3_impact_eval.py",
-      "src/aemo_notebook_utils.py",
-      "src/aemo_oracle_algo.py",
-      "src/decision.py"
+      "docs/FUTURE_PLAN.md",
+      "paper/audit/README.md",
+      "paper/audit/artifacts/README.md",
+      "paper/audit/artifacts/post_arxiv_a_20261215/README.md"
     ],
-    "untracked_files_count": 13
+    "untracked_files_count": 1
   },
   "runtime": {
     "python": "3.12.3",
@@ -26,10 +25,8 @@
   ],
   "commands": [
     "python3 scripts/post_arxiv_a_impact_eval.py --prepare-cache",
-    "python3 scripts/post_arxiv_a_make_eval_configs.py --out-dir eval_output/post_arxiv_a_20261215/expanded_multi_market/configs --action-mode multi_market --parallel-workers 8 --parallelize-dt true",
     "bash eval_output/post_arxiv_a_20261215/expanded_multi_market/ppo/run_ppos.sh",
     "python3 scripts/post_arxiv_a_reconstruct_multi_market.py --dt-log eval_output/physics_v2/expanded_full_v2cal/heldout_logs/candidate_dt_heldout_logs.parquet --ppo-dir eval_output/ppo_retrain_20261125/expanded_full --out-root eval_output/post_arxiv_a_20261215/expanded_multi_market/reconstructed_from_full_fcas --validate-smoke-dt-dir eval_output/post_arxiv_a_20261215/expanded_multi_market/smoke/out",
-    "python3 scripts/post_arxiv_a_expanded_compare.py --full-fcas-dt-dir eval_output/physics_v2/expanded_full_v2cal --full-fcas-ppo-root eval_output/ppo_retrain_20261125/expanded_full --multi-market-dt-dir eval_output/post_arxiv_a_20261215/expanded_multi_market/reconstructed_from_full_fcas/dt --multi-market-ppo-root eval_output/post_arxiv_a_20261215/expanded_multi_market/ppo --out eval_output/post_arxiv_a_20261215/expanded_compare.json",
     "bash eval_output/post_arxiv_a_20261215/oracle_mi/run_shards.sh",
     "bash eval_output/post_arxiv_a_20261215/impact/run_command.sh > eval_output/post_arxiv_a_20261215/impact/logs/full.log 2>&1",
     "python3 scripts/post_arxiv_a_analyze_impact.py --cells-dir eval_output/post_arxiv_a_20261215/impact/cells --out eval_output/post_arxiv_a_20261215/impact/impact_analysis.json",
@@ -1621,6 +1618,27 @@
       "mtime_utc": "2026-12-15T11:38:07+00:00"
     },
     {
+      "path": "docs/FUTURE_PLAN.md",
+      "exists": true,
+      "sha256": "aac01b611e992546c29defc009d2ee74ac9f743583b403155a29437e1f201439",
+      "size_bytes": 53527,
+      "mtime_utc": "2026-12-16T02:42:43+00:00"
+    },
+    {
+      "path": "paper/audit/README.md",
+      "exists": true,
+      "sha256": "9c1033ff0bcb8751d7b90b023e1d929d4e0d4436af77c34bcc8319f7c110b143",
+      "size_bytes": 3335,
+      "mtime_utc": "2026-12-16T02:33:55+00:00"
+    },
+    {
+      "path": "paper/audit/artifacts/README.md",
+      "exists": true,
+      "sha256": "b62a49f663ec01c8d7165a40eb4640c717ed9736509c45b2f588f6b00f4de117",
+      "size_bytes": 3307,
+      "mtime_utc": "2026-12-16T02:33:55+00:00"
+    },
+    {
       "path": "src/decision.py",
       "exists": true,
       "sha256": "69dd15897ae012eb6757219e29b1f7ae33a835778ee05034c946aaf1a2127fa5",
@@ -1752,9 +1770,9 @@
       "path": "eval_output/post_arxiv_a_20261215/README.md",
       "kind": "file",
       "exists": true,
-      "sha256": "5146bb86180ea5ecb4542fbd08f91f189c581f302ab2aab0823d3d9b652f75f8",
-      "size_bytes": 15321,
-      "mtime_utc": "2026-12-15T12:54:55+00:00"
+      "sha256": "8a76aac5bcc061e226d0b90457cde1a73df83d7b4a3cdfd8c84633f6a4eabfe9",
+      "size_bytes": 15485,
+      "mtime_utc": "2026-12-16T02:33:55+00:00"
     },
     {
       "path": "eval_output/post_arxiv_a_20261215/run_commands.txt",
@@ -1811,6 +1829,14 @@
       "sha256": "9f713d9d37ce479b716d486462b94514e8718ea03145918b228286a78621a871",
       "size_bytes": 446502,
       "mtime_utc": "2026-12-15T12:52:53+00:00"
+    },
+    {
+      "path": "eval_output/post_arxiv_a_20261215/manifest.json",
+      "kind": "file",
+      "exists": true,
+      "sha256": "149d26e9b5ec4cdbf548813a4e39ef2438f993345f5d1c3df880df82e51dcc6c",
+      "size_bytes": 92772,
+      "mtime_utc": "2026-12-15T12:58:36+00:00"
     },
     {
       "path": "eval_output/post_arxiv_a_20261215/impact/impact_analysis.json",
@@ -2569,7 +2595,7 @@
       ]
     }
   ],
-  "note": "Post-submission Priority-A evidence; frozen manuscript/PDF/canonical audit untouched. Full exact commands in run_commands.txt.",
+  "note": "Post-submission Priority-A evidence; frozen manuscript/PDF/canonical audit untouched. Full exact commands in run_commands.txt. Final manifest regeneration follows the index and FUTURE_PLAN review updates.",
   "extra": {
     "event": "post_arxiv_a_20261215",
     "protocols": [
@@ -2580,6 +2606,6 @@
     "canonical_files_modified": false,
     "full_tests": "398 passed, 8 warnings in 23.10s",
     "checkpoint_return_scale": 23284.83,
-    "failure_and_rerun_note": "Initial 4-shard fp32 impact attempt was stopped after 4 cells (throughput test showed no speedup); preserved under eval_output/post_arxiv_a_20261215/impact_attempt1_4shards_fp32_aborted/. Final single-process exact-fp32 run completed all 81 tasks."
+    "review_update": "2026-12-16 indexed compact evidence, copied inventory, and updated FUTURE_PLAN outcomes/Q3/Q5/Task 2.8."
   }
 }

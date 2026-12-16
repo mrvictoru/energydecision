@@ -14,6 +14,14 @@ Machine-readable evidence for the preprint. For current claims use the P4/P5 art
 | [ppo_retrain_learning_curves.csv](ppo_retrain_learning_curves.csv) | Validation learning-curve records |
 | [ppo_retrain_learning_curves.png](ppo_retrain_learning_curves.png) | Learning-curve plot |
 
+## Post-submission evidence
+
+- [post_arxiv_a_20261215/README.md](post_arxiv_a_20261215/README.md) — **Post-submission Priority-A evidence (2026-12-15), not part of the frozen preprint claims:** provenance manifest, expanded full-FCAS vs legacy multi-market comparison, nine-cell impact validation / near-zero RTG sweep / fixed-vs-decay RTG, Oracle_MI numerical diagnosis, and compact result tables. Raw rollouts/results remain under ignored `eval_output/post_arxiv_a_20261215/`.
+  - [post_arxiv_a_20261215/results.json](post_arxiv_a_20261215/results.json) — consolidated machine-readable results
+  - [post_arxiv_a_20261215/manifest.json](post_arxiv_a_20261215/manifest.json) — SHA-256 / git / config / seed / command provenance
+  - [post_arxiv_a_20261215/inventory_before_run.md](post_arxiv_a_20261215/inventory_before_run.md) — pre-run feasibility/inventory snapshot
+  - [post_arxiv_a_20261215/run_commands.txt](post_arxiv_a_20261215/run_commands.txt) — exact commands used
+
 ## Historical artifacts
 
 - [stagec_v2cal_extended_significance.json](stagec_v2cal_extended_significance.json): old-PPO identity significance (provenance E3, superseded by P4)

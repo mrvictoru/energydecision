@@ -2,8 +2,10 @@
 
 Scope: post-submission evidence for a possible arXiv v2 / follow-up paper.
 No manuscript, checked-in PDF, `paper/audit/provenance.tsv`, or existing
-`paper/audit/artifacts/` file was modified. The submitted evidence under
-`paper/audit/artifacts/` and `eval_output/phase3_impact/` remains frozen.
+canonical evidence artifact (JSON/CSV/TSV) was modified. On 2026-12-16 the
+audit index README files and `docs/FUTURE_PLAN.md` were updated only to link
+this post-submission directory and record its outcomes. The submitted evidence
+under `paper/audit/artifacts/` and `eval_output/phase3_impact/` remains frozen.
 
 - Branch: `post-arxiv-a-20261215` (base commit `d63e2b2`, `phd-2027`).
 - Shipped DT: `models/aemo/dt/aemo_dt_sdp_jtsoc_v2cal.pt` (SHA-256

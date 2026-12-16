@@ -15,6 +15,20 @@
 > 0.91–2.96×. Old “all 4 + 9/9” statements below are historical, superseded by
 > `paper/audit/ppo_retrain_20261125.md`. Household bucket C remains open.
 
+> **Post-submission Priority-A update (2026-12-15):** Evidence is indexed at
+> `paper/audit/artifacts/post_arxiv_a_20261215/` (raw outputs under ignored
+> `eval_output/post_arxiv_a_20261215/`). The manuscript and PDF were not changed.
+> Canonical expanded-full evidence is already 9-D `full_fcas`; legacy
+> `multi_market` harmonisation did not change the broad-surface ordering
+> (DT/PPO 3-seed mean 1.69× full_fcas vs 1.74× multi_market; PPO seed 1 still
+> reverses the mean at 0.91×/0.90×). The nine-cell impact run did not validate
+> `j_t_soc` as a stronger prompt: constant `rtg0.0` wins 7/9, while `j_t_soc`
+> over-trades (discharge EFC 10.05 vs 7.28). The {-5,0,5} RTG sweep found no
+> better validated fallback (keep 0.0), fixed-vs-decay was null/slightly
+> negative, and corrected Oracle_MI still did not converge on 0/9 cells, so no
+> impact ceiling is claimed. Extra PPO seeds (to five total) remain explicit
+> Task 2.8 for population-level uncertainty.
+
 ### Rebaseline status
 
 | Scope | Status | Required action |
@@ -40,12 +54,13 @@
 | # | Problem | Why it matters for a PhD |
 |---|---|---|
 | 1 | **Sim-to-real gap** — all results simulator-based | The #1 credibility gap; a safety-wrapper + real settlement validation is the path to "deployable" |
-| 2 | **Broad-surface FCAS under-bidding** — DT $4.8k vs PPO $10.2k on 5-min expanded 2024 | The behaviour-cloning ceiling is real; offline data quality is the binding constraint |
-| 3 | **`j_t_soc` impact behaviour (revised)** — the reported "collapse" was a `return_scale` evaluation bug (B8); explicit `j_t_soc` is now impact-viable but can over-trade energy on some large-battery cells | Open work: per-surface/battery mode selection or a stronger impact-aware cost-to-go |
-| 4 | **Oracle_MI fixed-point artifact** — >100% PT at 150 MW+ | Numerical robustness for the impact-aware ceiling |
-| 5 | **Full_fcas broad surface** — protocol asymmetry means current expanded eval uses 3-dim actions | Quick win to close a disclosed limitation |
+| 2 | **Broad-surface FCAS under-bidding** — historical 27-scenario 3-D `multi_market` snapshot; corrected 30-scenario 9-D `full_fcas` evaluation and PPO retrain now use a harmonised protocol | Canonical full-FCAS comparison is DT/PPO 1.69× seed mean but remains seed-sensitive; data quality and FCAS coverage are open research directions, not a protocol artifact |
+| 3 | **`j_t_soc` impact behaviour (revised)** — the reported "collapse" was a `return_scale` evaluation bug (B8); explicit `j_t_soc` is impact-viable but validated (2026-12-15) to over-trade and lose to constant `rtg0.0` on the nine-cell stress test | Open work: per-surface/battery mode selection or a stronger impact-aware cost-to-go |
+| 4 | **Oracle_MI fixed-point artifact** — >100% PT at 150 MW+ | Code fixed + diagnosed (2026-12-15), but 0/9 cells converge on the coarse 4-point supply curves; no reliable ceiling yet |
+| 5 | **Full_fcas broad surface** — resolved (2026-12-15): canonical expanded-full is already 9-D `full_fcas`; same-checkpoint legacy `multi_market` comparison agrees on ordering | Evidence in `paper/audit/artifacts/post_arxiv_a_20261215/`; no longer a protocol-asymmetry gap |
 | 6 | **Multi-agent NEM** — no learned multi-BESS interaction | Genuine research frontier with your impact model |
 | 7 | **Offline-Q (IQL/CQL) vs planner-distillation** | Never tried; clean methods comparison on same ceiling |
+| 8 | **PPO seed uncertainty** — only three tuned seeds; seed 1 reverses expanded/dispatch/2025/impact means | Explicitly add two extra PPO seeds (Task 2.8) before population-level claims |
 
 ---
 
@@ -104,13 +119,14 @@ comparative claims, but are not a safety prerequisite.
 
 | ID | Task | Target | Rationale |
 |---|---|---|---|
-| 2.1 | **Full_fcas broad-surface evaluation** — run `configs/aemo_autoresearch_evaluator.expanded_rtg10.json` with `action_mode=full_fcas` (9-dim) for DT & PPO | Close disclosed protocol asymmetry; current expanded uses 3-dim `multi_market` | Quick win; closes disclosed limitation in report §6 |
+| 2.1 | ✅ **Full_fcas broad-surface evaluation (DONE 2026-12-15)** — canonical `configs/aemo_autoresearch_evaluator.sdp_teacher_expanded_full.json` already uses `action_mode=full_fcas` (9-D); verified shipped DT/3-seed PPO artifacts and added same-checkpoint legacy `multi_market` comparison | Ordering unchanged (DT/PPO 3-seed mean 1.69× full_fcas vs 1.74× multi_market; PPO seed 1 still 0.91×/0.90×). The old `expanded_rtg10.json` note was stale (27 scenarios, legacy PPO, constant RTG=10) | Closed; evidence in `paper/audit/artifacts/post_arxiv_a_20261215/` |
 | 2.2 | **Offline-Q baseline (IQL/CQL)** — implement IQL on the 2,425-ep FCAS-rich corpus; compare to planner-distillation on same data | Clean methods paper: planner-distillation vs offline-Q on same ceiling | Never tried in repo; clean comparison on same data |
 | 2.3 | **Spike-risk conditioning (Exp 6 revisit)** — add distributional spike-risk token (volatility + time-of-day + headroom) to modern v2; test on expanded 2024 & 2025 OOD | Exp 6 deferred in plan; TTM point forecasts failed because FCAS spikes are unpredictable — risk scalar may work | Low effort if generator from Phase 6 usable |
 | 2.4 | **Reward-weighted regression** — upsample high-FCAS-revenue trajectories in loss (PPO best rollouts, FCAS-heavy policies) | Data-side lever; "better offline data" without new generation | Low effort; `transformer_training.py` supports sample weighting |
 | 2.5 | **FCAS-spike period dataset** — curate episodes from high-FCAS months (Nov 2024, May 2024, Sep 2024) for targeted retrain | Targeted data quality > brute-force volume | PPO FCAS $35.5k in Nov vs DT $3.5k — that's the gap |
 | 2.6 | **Mixed-corpus distillation** — train the student on a mixture of SDP-teacher trajectories and RL-policy trajectories (PPO/SB3), to test whether the teacher's FCAS bidding and the policies' energy behaviour are complementary | Best-of-both corpus; compare against the pure-teacher shipped model on the 4 identity surfaces + impact gate | Never tried; D4 ruled out *within-cloning* re-composition only, not teacher+policy mixing. Named in the preprint conclusion as future work |
 | 2.7 | **Controlled architecture-transfer study** — compare the shipped 8×768 GQA/RoPE/QK-Norm/SwiGLU backbone with selected newer sequence-model designs under matched data, training budget, and evaluation | Determine whether architecture changes add value beyond the current planner-distilled policy; report parameter/compute trade-offs on the four identity surfaces and impact gate | Exploratory post-preprint direction, not a claim that the current backbone is obsolete or that architecture is the present bottleneck; hold data and protocol fixed |
+| 2.8 | ⬜ **Extra PPO seeds (seeds 3 and 4)** — train two additional tuned 4M-step PPO checkpoints (to five total) and rerun identity + impact paired/hierarchical statistics | Test whether the seed-mean ordering survives beyond three observed checkpoints; seed 1 reverses expanded/impact means, and Priority-A full-FCAS/multi_market comparisons remain seed-sensitive | Explicit open item from post-submission Priority-A; requires retraining approval (Priority B) before starting |
 
 ---
 
@@ -118,10 +134,10 @@ comparative claims, but are not a safety prerequisite.
 
 | ID | Task | Target | Status |
 |---|---|---|---|
-| 3.1 | **Impact-aware J_t(soc) table (H1)** — the mechanism is present: `compute_cost_to_go_table` accepts an `impact_model` and re-prices each candidate action via `realized_energy_price`, and `_init_jtsoc_table` passes `env._impact`, so the table is already impact-aware. Remaining: validate on the dispatch/impact surfaces and fix residual over-trading on large batteries so explicit `j_t_soc` (not only the constant fallback) passes the impact gate | Make the state-dependent prompt usable directly under merit-order impact | 🟡 Partial (mechanism in code; needs validation/refinement) |
-| 3.2 | **Surface-aware mode gating (H3)** — `rtg_mode="auto"` already ships; validate fallback RTG=0.0 is conservative enough; sweep fallback RTG on impact surface | Already shipped; just needs validation sweep | 🟡 Partial (shipped, needs validation) |
-| 3.3 | **Oracle_MI numerical fix** — the fixed-point solve exceeds 100% PT at 150 MW+ (unreliable ceiling). Diagnose: supply-curve step granularity? convergence tolerance? | Reliable impact-aware ceiling for eval | Open |
-| 3.4 | **Dynamic RTG prompting** — match training-time decaying RTG at inference (start at target, discount per step). Test fixed vs decaying RTG on expanded 5-min surface. | RTG-distribution finding in research plan §RTG-distribution | Open |
+| 3.1 | **Impact-aware J_t(soc) table (H1)** — mechanism present and impact-aware via `compute_cost_to_go_table` / `env._impact`; validated on the nine-cell stress test (2026-12-15) | **Outcome (negative):** j_t_soc wins 2/9 vs constant `rtg0.0`, mean \$180,444 vs \$212,791, and over-trades (discharge EFC 10.05 vs 7.28; degradation \$2,517 vs \$2,092), including 150/250 MW assets | ✅ Validated (2026-12-15): does **not** fix over-trading; keep constant fallback under impact. Evidence: `paper/audit/artifacts/post_arxiv_a_20261215/` |
+| 3.2 | **Surface-aware mode gating (H3)** — `rtg_mode="auto"` ships; validate fallback RTG=0.0 and sweep near-zero fallback prompts on impact surface | **Outcome (2026-12-15):** sweep `{-5, 0, 5}`; in-sample best −5 gains only +\$20.94/ep vs 0; LOSO mean gain −\$8.21/ep; no validated better prompt | ✅ Evaluated (2026-12-15): keep fallback RTG=0.0; in-sample selection is selection-biased |
+| 3.3 | **Oracle_MI numerical fix** — fixed-point solve exceeded 100% PT at 150 MW+; diagnose supply-curve granularity / tolerance / sign / clipping | **Outcome (2026-12-15):** accumulation and repeated FCAS-attenuation bugs fixed + convergence/price-residual diagnostics and tests added; direct base-anchored solve still **0/9 converged** with 4-point supply curves and \$699–\$984/MWh tier gaps | 🟡 Diagnosed/code fixed (2026-12-15); ceiling remains unusable until convergence is demonstrated |
+| 3.4 | **Dynamic RTG prompting** — compare fixed RTG prompt vs training-time/inference decaying RTG (`reward_decay`, `stable_rtg_update`) | **Outcome (2026-12-15):** explicit `rtg_update_mode="fixed"` added; nine-cell impact RTG=0.0 fixed−decay Δ = −\$101.73 (95% CI [−\$309, +\$79]), fixed wins 3/9; slightly negative at Torrens. Expanded fixed-vs-decay not separately rerun | ✅ Evaluated (2026-12-15): decay does not materially help; null/slightly negative |
 | 3.5 | **Realised-return RTG ablation (value- vs return-conditioned DT)** — retrain the same 8×768 model on the same SDP corpus with returns-to-go computed from the logged `reward` column (Chen et al. recipe) rather than the planner's `rtg_value` (−J_t(soc)); compare on the four identity surfaces + impact gate. Separates planner imitation from the value-prompt contribution and pre-empts the reviewer question about departing from standard return conditioning. Note: `--rtg-source constant` only warns for corpora that already contain `rtg_value` (datasets are built before the flag resolves), so a faithful run needs a corpus without that column or a load-time drop. | Quantify how much of the gain is the prompt vs the teacher | Open |
 
 ---
@@ -151,7 +167,7 @@ comparative claims, but are not a safety prerequisite.
 
 | ID | Task | Priority |
 |---|---|---|
-| 5.1 | **Artifact provenance** — checksums + config logging for datasets, models, eval outputs (roadmap item) | High |
+| 5.1 | ✅ **Artifact provenance** — checksums + config logging for datasets, models, eval outputs (roadmap item). `scripts/log_artifact.py` added 2026-12-15 with SHA-256/git/config/seed/command/timestamp manifest + tests; used for post-submission evidence (`paper/audit/artifacts/post_arxiv_a_20261215/manifest.json`) | ✅ Done (2026-12-15) |
 | 5.2 | **Statistical confidence on Stage C headlines** — bootstrap CIs + paired Wilcoxon already done via `scripts/stagec_statistical_significance.py`; ensure CI reported in report.md §8.2.10 | ✅ Done (2026-08-23) |
 | 5.3 | **Long-context DT sweep** — ctx=288/576/1008/2016 on modern v2 8×768 with FCAS-rich data (ctx=2016 now feasible on 22 GB) | Medium |
 | 5.3 | **Multi-agent extension** — PettingZoo parallel `SolarBatteryEnv` + AEMO equivalent; curriculum from single to multi | PhD direction |
@@ -164,10 +180,10 @@ comparative claims, but are not a safety prerequisite.
 | ID | Task |
 |---|---|
 | Q1 | **Citation/BibTeX block on website** — add to `index.html` footer + `report.md` |
-| Q2 | **Full_fcas broad-surface eval** (Task 2.1) |
-| Q3 | **Artifact provenance script** — `scripts/log_artifact.py` (sha256 + config JSON + git SHA) |
+| Q2 | ✅ **Full_fcas broad-surface eval** (Task 2.1) — done 2026-12-15: canonical `expanded_full` already 9-D full_fcas; same-checkpoint legacy multi_market comparison confirms ordering unchanged (seed-sensitive) |
+| Q3 | ✅ **Artifact provenance script** — done 2026-12-15: `scripts/log_artifact.py` records SHA-256, configs, git commit/state, seeds, commands, timestamps; tests + post-submission manifests added |
 | Q4 | **Website: add BibTeX block + "Applying for PhD at [X]" framing** |
-| Q5 | **RTG decay vs fixed sweep** on expanded 5-min surface (Task 3.4) |
+| Q5 | ✅ **RTG decay vs fixed sweep** (Task 3.4) — evaluated 2026-12-15 on the nine-cell impact surface: fixed−decay Δ −\$101.73/ep (CI includes 0), 3/9 wins, null/slightly negative; expanded fixed/decay not separately rerun |
 
 ---
 

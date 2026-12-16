@@ -17,6 +17,13 @@ Current release tag: `preprint-v2-baseline-corrected`.
 
 Current corrected claims: DT/PPO within-cell seed-mean ratios **1.70× / 1.20× / 1.69× / 1.60×**; dispatch CI includes zero; impact seed-mean ratio **1.60×** with **8/9** wins; seed-specific impact ratios **0.91×–2.96×**.
 
+## Post-submission evidence
+
+Post-submission Priority-A evidence (2026-12-15) is kept separate from the frozen preprint claims and headline artifacts:
+
+- [artifacts/post_arxiv_a_20261215/README.md](artifacts/post_arxiv_a_20261215/README.md) — full-FCAS/multi-market harmonisation check, impact-aware `j_t_soc` validation, near-zero fallback RTG sweep, fixed-vs-decay RTG comparison, Oracle_MI diagnosis, and provenance manifest.
+- [artifacts/post_arxiv_a_20261215/results.json](artifacts/post_arxiv_a_20261215/results.json) and [manifest.json](artifacts/post_arxiv_a_20261215/manifest.json) — compact results and hashes.
+
 ## Historical evidence
 
 These files are retained for provenance and are not current headline claims:
