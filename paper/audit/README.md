@@ -23,6 +23,8 @@ Post-submission Priority-A evidence (2026-12-15) is kept separate from the froze
 
 - [artifacts/post_arxiv_a_20261215/README.md](artifacts/post_arxiv_a_20261215/README.md) — full-FCAS/multi-market harmonisation check, impact-aware `j_t_soc` validation, near-zero fallback RTG sweep, fixed-vs-decay RTG comparison, Oracle_MI diagnosis, and provenance manifest.
 - [artifacts/post_arxiv_a_20261215/results.json](artifacts/post_arxiv_a_20261215/results.json) and [manifest.json](artifacts/post_arxiv_a_20261215/manifest.json) — compact results and hashes.
+- [artifacts/post_arxiv_b_20261216/README.md](artifacts/post_arxiv_b_20261216/README.md) — **Post-submission Priority-B evidence (2026-12-16), not headline claims:** extra tuned PPO seeds 3/4, 5-seed identity/impact results, hierarchical seed-variance model, and provenance manifest.
+- [artifacts/post_arxiv_b_20261216/results.json](artifacts/post_arxiv_b_20261216/results.json) and [manifest.json](artifacts/post_arxiv_b_20261216/manifest.json) — compact results and hashes.
 
 ## Historical evidence
 

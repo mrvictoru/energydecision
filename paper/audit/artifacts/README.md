@@ -21,6 +21,11 @@ Machine-readable evidence for the preprint. For current claims use the P4/P5 art
   - [post_arxiv_a_20261215/manifest.json](post_arxiv_a_20261215/manifest.json) — SHA-256 / git / config / seed / command provenance
   - [post_arxiv_a_20261215/inventory_before_run.md](post_arxiv_a_20261215/inventory_before_run.md) — pre-run feasibility/inventory snapshot
   - [post_arxiv_a_20261215/run_commands.txt](post_arxiv_a_20261215/run_commands.txt) — exact commands used
+- [post_arxiv_b_20261216/README.md](post_arxiv_b_20261216/README.md) — **Post-submission Priority-B evidence (2026-12-16), not part of the frozen preprint claims:** extra tuned PPO seeds 3/4 (five seeds total), 3-seed sanity reproduction, 5-seed identity/impact paired statistics, and seed-variance-aware REML hierarchical model. Raw outputs/checkpoints remain under ignored `eval_output/post_arxiv_b_20261216/` and `models/aemo_sb3/ppo_retrain_b_20261216/`.
+  - [post_arxiv_b_20261216/results.json](post_arxiv_b_20261216/results.json) — unrounded per-seed/per-cell, 5-seed aggregates, CIs, hierarchical fits
+  - [post_arxiv_b_20261216/manifest.json](post_arxiv_b_20261216/manifest.json) — SHA-256 / git / config / seed / command provenance
+  - [post_arxiv_b_20261216/pre_registration.md](post_arxiv_b_20261216/pre_registration.md) — pre-registered analysis specification
+  - [post_arxiv_b_20261216/run_commands.txt](post_arxiv_b_20261216/run_commands.txt) — exact commands used
 
 ## Historical artifacts
 

@@ -1,15 +1,18 @@
 {
   "schema": "energydecision.artifact_provenance.v1",
-  "generated_at_utc": "2026-12-16T15:05:20+00:00",
+  "generated_at_utc": "2026-12-16T15:47:12+00:00",
   "status": "success",
   "git": {
-    "commit": "48cfbc1ae4edc8d36bfedf8db3b821188db70a12",
+    "commit": "bbbc858b31b5206e819b39277d9e91f428fade19",
     "branch": "post-arxiv-a-20261215",
     "dirty": true,
     "changed_tracked_files": [
-      "scripts/ppo_retrain_run_evaluations.py"
+      "docs/FUTURE_PLAN.md",
+      "paper/audit/README.md",
+      "paper/audit/artifacts/README.md",
+      "paper/audit/artifacts/post_arxiv_b_20261216/README.md"
     ],
-    "untracked_files_count": 11
+    "untracked_files_count": 0
   },
   "runtime": {
     "python": "3.10.12",
@@ -2067,9 +2070,9 @@
       "path": "paper/audit/artifacts/post_arxiv_b_20261216/README.md",
       "kind": "file",
       "exists": true,
-      "sha256": "5cab047ca16a2f22d615a972df0e9253f0efacc0d8f117aa694d11feb82ed384",
-      "size_bytes": 16981,
-      "mtime_utc": "2026-12-16T15:04:47+00:00"
+      "sha256": "c74cdcf62c1173e590fdd0987d972df675db91baccfb4c5e243f13fb41ede90a",
+      "size_bytes": 17018,
+      "mtime_utc": "2026-12-16T15:47:05+00:00"
     },
     {
       "path": "paper/audit/artifacts/post_arxiv_b_20261216/pre_registration.md",

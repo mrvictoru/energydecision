@@ -7,7 +7,7 @@ No manuscript, checked-in PDF, `paper/audit/provenance.tsv`, canonical
 artifact JSON/CSV/TSV, or `eval_output/ppo_retrain_20261125/` file was modified.
 All new outputs are under new paths; this branch is the PR #38 branch
 `post-arxiv-a-20261215` (base `phd-2027`, working tree started from
-`48cfbc1`), no push was made.
+`48cfbc1`); this evidence was committed and pushed on that branch.
 
 ## 1. Pre-flight protocol confirmation
 

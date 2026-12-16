@@ -29,6 +29,19 @@
 > impact ceiling is claimed. Extra PPO seeds (to five total) remain explicit
 > Task 2.8 for population-level uncertainty.
 
+> **Post-submission Priority-B update (2026-12-16):** Extra tuned PPO seeds 3
+> and 4 were trained under the frozen protocol, bringing the comparison to five
+> seeds; evidence is at `paper/audit/artifacts/post_arxiv_b_20261216/` (raw
+> outputs under ignored `eval_output/post_arxiv_b_20261216/`). The DT remains
+> above the five-seed PPO mean on all four identity surfaces (DT/PPO 1.66× /
+> 1.12× / 1.54× / 1.44×) and impact (1.91×, 9/9 mean-cell wins), but the margin
+> is smaller, dispatch's conditional CI still includes zero, and seed reversals
+> persist (seed 1 on dispatch/expanded/2025/impact; seed 3 on dispatch/expanded;
+> impact seed ratios 0.91–3.49×). Hierarchical REML μ CIs include zero on
+> dispatch/expanded/2025 and all new-seed prediction intervals include negative
+> differences; n=5 is still not a population guarantee. Recommendation: v2
+> revision with five-seed Table 1/§6 numbers and seed-variance-aware caveats.
+
 ### Rebaseline status
 
 | Scope | Status | Required action |
@@ -60,7 +73,7 @@
 | 5 | **Full_fcas broad surface** — resolved (2026-12-15): canonical expanded-full is already 9-D `full_fcas`; same-checkpoint legacy `multi_market` comparison agrees on ordering | Evidence in `paper/audit/artifacts/post_arxiv_a_20261215/`; no longer a protocol-asymmetry gap |
 | 6 | **Multi-agent NEM** — no learned multi-BESS interaction | Genuine research frontier with your impact model |
 | 7 | **Offline-Q (IQL/CQL) vs planner-distillation** | Never tried; clean methods comparison on same ceiling |
-| 8 | **PPO seed uncertainty** — only three tuned seeds; seed 1 reverses expanded/dispatch/2025/impact means | Explicitly add two extra PPO seeds (Task 2.8) before population-level claims |
+| 8 | **PPO seed uncertainty — five tuned seeds evaluated (2026-12-16)** — seed-mean ordering persists (1.66× / 1.12× / 1.54× / 1.44×; impact 1.91×), but seed reversals persist (seed 1 on dispatch/expanded/2025/impact; seed 3 on dispatch/expanded) and hierarchical new-seed prediction intervals include negative differences | Treat as seed-sensitive average evidence, not population-level dominance; n=5 still cannot characterise the full seed distribution |
 
 ---
 
@@ -126,7 +139,7 @@ comparative claims, but are not a safety prerequisite.
 | 2.5 | **FCAS-spike period dataset** — curate episodes from high-FCAS months (Nov 2024, May 2024, Sep 2024) for targeted retrain | Targeted data quality > brute-force volume | PPO FCAS $35.5k in Nov vs DT $3.5k — that's the gap |
 | 2.6 | **Mixed-corpus distillation** — train the student on a mixture of SDP-teacher trajectories and RL-policy trajectories (PPO/SB3), to test whether the teacher's FCAS bidding and the policies' energy behaviour are complementary | Best-of-both corpus; compare against the pure-teacher shipped model on the 4 identity surfaces + impact gate | Never tried; D4 ruled out *within-cloning* re-composition only, not teacher+policy mixing. Named in the preprint conclusion as future work |
 | 2.7 | **Controlled architecture-transfer study** — compare the shipped 8×768 GQA/RoPE/QK-Norm/SwiGLU backbone with selected newer sequence-model designs under matched data, training budget, and evaluation | Determine whether architecture changes add value beyond the current planner-distilled policy; report parameter/compute trade-offs on the four identity surfaces and impact gate | Exploratory post-preprint direction, not a claim that the current backbone is obsolete or that architecture is the present bottleneck; hold data and protocol fixed |
-| 2.8 | ⬜ **Extra PPO seeds (seeds 3 and 4)** — train two additional tuned 4M-step PPO checkpoints (to five total) and rerun identity + impact paired/hierarchical statistics | Test whether the seed-mean ordering survives beyond three observed checkpoints; seed 1 reverses expanded/impact means, and Priority-A full-FCAS/multi_market comparisons remain seed-sensitive | Explicit open item from post-submission Priority-A; requires retraining approval (Priority B) before starting |
+| 2.8 | ✅ **Extra PPO seeds (seeds 3 and 4) (DONE 2026-12-16)** — trained both tuned 4M-step PPO checkpoints cleanly (4,003,840 steps, no re-runs) and reran identity + impact paired/hierarchical statistics | **Outcome:** 5-seed DT/PPO ratios 1.66× / 1.12× / 1.54× / 1.44×; three conditional CIs exclude zero (dispatch includes zero); impact 1.91×, 9/9 mean-cell wins, seed ratios 0.91–3.49×. Ordering persists on seed means but seed reversals persist (seed 1 and seed 3); hierarchical μ CIs include zero on dispatch/expanded/2025 and all new-seed prediction intervals include negative values | Evidence: `paper/audit/artifacts/post_arxiv_b_20261216/`; n=5 still not a population guarantee; recommended v2 update |
 
 ---
 
